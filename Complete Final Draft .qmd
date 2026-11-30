@@ -1,0 +1,1534 @@
+---
+title: "Final Project Draft"
+author: "Caroline Katko, Chandler Worth, Forever Tunagate"
+format: html
+---
+
+# Final Project Draft
+
+```{r}
+#| echo: false
+#| warning: false
+library(tidyverse)
+library(patchwork)
+
+all_data <- read_csv("data/raw/all_countries.csv")
+```
+
+# Internet Usage
+
+First we want to take each country and find the first year they have collected data on internet usage and also when it switches from a 0 to 1, meaning it is above 50%.
+
+### USA
+
+```{r}
+#| echo: false
+#| warning: false
+
+all_data %>% 
+  filter(`Country Name` == "United States") %>% 
+  select(internet_dummy, `Individuals using the Internet (% of population)`, Year) %>% 
+  print(n = 100)
+
+```
+
+First year of data: 1990
+
+First year of over 50%: 2002
+
+### Ireland
+
+```{r}
+#| echo: false
+#| warning: false
+
+all_data %>% 
+  filter(`Country Name` == "Ireland") %>% 
+  select(internet_dummy, `Individuals using the Internet (% of population)`, Year) %>% 
+  print(n = 100)
+
+```
+
+First year of data: 1990
+
+First year of over 50%: 2006
+
+### Saudi Arabia
+
+```{r}
+#| echo: false
+#| warning: false
+all_data %>% 
+  filter(`Country Name` == "Saudi Arabia") %>% 
+  select(internet_dummy, `Individuals using the Internet (% of population)`, Year) %>% 
+  print(n = 100)
+```
+
+First year of consistent data: 1995
+
+First year of over 50%: 2012
+
+### Brazil
+
+```{r}
+#| echo: false
+#| warning: false
+all_data %>% 
+  filter(`Country Name` == "Brazil") %>% 
+  select(internet_dummy, `Individuals using the Internet (% of population)`, Year) %>% 
+  print(n = 100) 
+```
+
+First year of data: 1990
+
+First year of over 50%: 2013
+
+### Kazakhstan
+
+```{r}
+#| echo: false
+#| warning: false
+
+all_data %>% 
+  filter(`Country Name` == "Kazakhstan") %>% 
+  select(internet_dummy, `Individuals using the Internet (% of population)`, Year) %>% 
+  print(n = 100)
+```
+
+First year of data: 1994
+
+First year of over 50%: 2011
+
+### Ghana
+
+```{r}
+#| echo: false
+#| warning: false
+all_data %>% 
+  filter(`Country Name` == "Ghana") %>% 
+  select(internet_dummy, `Individuals using the Internet (% of population)`, Year) %>% 
+  print(n = 100)
+```
+
+First year of data: 1995
+
+First year of over 50%: 2020
+
+### Sudan
+
+```{r}
+#| echo: false
+#| warning: false
+all_data %>% 
+  filter(`Country Name` == "Sudan") %>% 
+  select(internet_dummy, `Individuals using the Internet (% of population)`, Year) %>% 
+  print(n = 100)
+```
+
+First year of data: Consitent only 1994- 2004
+
+First year of over 50%: Never
+
+### Yemen
+
+```{r}
+#| echo: false
+#| warning: false
+all_data %>% 
+  filter(`Country Name` == "Yemen, Rep.") %>% 
+  select(internet_dummy, `Individuals using the Internet (% of population)`, Year) %>% 
+  print(n = 100)
+```
+
+First year of data: 1996
+
+First year of over 50%: Never
+
+### Afghanistan
+
+```{r}
+#| echo: false
+#| warning: false
+all_data %>% 
+  filter(`Country Name` == "Afghanistan") %>% 
+  select(internet_dummy, `Individuals using the Internet (% of population)`, Year) %>% 
+  print(n = 100)
+```
+
+First year of CONSISTENT data: 2001
+
+First year of over 50%: Never
+
+Looking over this data an immediate observation is that Low Income Countries never reach 50% internet usage.
+
+Here is a table making the information above easier to read.
+
+```{r}
+
+countries <- c("USA", "Ireland", "Saudi Arabia", "Brazil", "Kazahksan", "Ghana", "Sudan", "Yemen", "Afghanistan")
+first_year_data <- c(1990, 1990, 1995, 1990, 1994, 1995, NA, 1996, 2001)
+first_year_over_half <- c(2002, 2006, 2012, 2013, 2011, 2020, NA, NA, NA)
+starting_years <- data.frame( # Source: Dr. LeVan's book
+  countries = countries,
+  first_year_with_internet_data = first_year_data,
+  first_year_over_50_percent = first_year_over_half
+)
+
+starting_years
+```
+
+## Initial Observations
+
+Data for most countries begins in the early to mid 1900s, this is with the exception of Afghanistan. With this, the United States of America is the first country in the list above to reach over 50% internet Usage. Both the high and middle income countries reach 50% within 11 years of each other and this is all within 2000s. No country on the list above reached 50% until the 2000s. With these initial observations we can determine what data how and what data we can look at. The data starts in the 1990s, because of this we will focus analysis on years starting in 1990 to the present.
+
+Year is also a Character so we will fix that here.
+
+```{r}
+all_data <- all_data %>% 
+  filter(Year >= 1990) %>% 
+  mutate(Year = as.numeric(Year))
+```
+
+# Indicator Varibles
+
+Let's start examining several indicator variables consideing we now know where our threasholds of change are for each country
+
+*Disclaimer: NA's are removed opposed to filled to still keep the overall trend.*
+
+Here is where we are going to insert a color blind friendly palate.
+
+```{r}
+okabe_ito <- unname(palette.colors(palette = "Okabe-Ito")[2:8])
+```
+
+## USA
+
+```{r}
+
+usa <- all_data %>% 
+  filter(`Country Name` == "United States")
+
+```
+
+#### GDP Per Capita
+
+```{r}
+# GDP Per Capita
+us_gdp_pc_plot <- usa %>% 
+  filter(!is.na(`GDP per capita (constant 2015 US$)`)) %>% 
+  ggplot(aes(x = Year, y = `GDP per capita (constant 2015 US$)`)) + 
+  geom_point() + 
+  geom_line() +
+  geom_vline(xintercept = 2002, linetype = "dashed", color = "red") +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "GDP Per Capita in the US",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+
+us_gdp_pc_plot
+```
+
+#### Unemployment
+
+```{r}
+us_unemp_plot <- usa %>% 
+  ggplot(aes(x = Year, y = `Unemployment, total (% of total labor force) (national estimate)`)) + 
+  geom_point() + 
+  geom_line() +
+  geom_vline(xintercept = 2002, linetype = "dashed", color = "red") +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "Unemployment in the US",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+
+us_unemp_plot
+
+```
+
+#### Armed Forces Personnel
+
+```{r}
+us_armed_forces_plot <- usa %>% 
+  filter(!is.na(`Armed forces personnel (% of total labor force)`)) %>% 
+  ggplot(aes(x = Year, y = `Armed forces personnel (% of total labor force)`)) + 
+  geom_point() + 
+  geom_line() +
+  geom_vline(xintercept = 2002, linetype = "dashed", color = "red") +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "Percent of Armed Forces Personel in the US",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+
+us_armed_forces_plot
+```
+
+#### Access to Electricity
+
+```{r}
+us_electricity_plot <- usa %>% 
+  filter(!is.na(`Access to electricity (% of population)`)) %>% 
+  ggplot(aes(x = Year, y = `Access to electricity (% of population)`)) + 
+  geom_point() + 
+  geom_line() +
+  geom_vline(xintercept = 2002, linetype = "dashed", color = "red") +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "Percent of Population with Access to Electricity in the US",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+
+us_electricity_plot
+```
+
+#### Homicides
+
+```{r}
+us_homicide_plot <- usa %>% 
+  filter(!is.na(`Intentional homicides (per 100,000 people)`)) %>% 
+  ggplot(aes(x = Year, y = `Intentional homicides (per 100,000 people)`)) + 
+  geom_point() + 
+  geom_line() +
+  geom_vline(xintercept = 2002, linetype = "dashed", color = "red") +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "Homicides per 100,000 people in the US",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+
+us_homicide_plot
+```
+
+#### Persons displaces associated with conflict
+
+The United States of America has no data.
+
+#### Internet Usage
+
+```{r}
+us_internet_plot <- usa %>% 
+  filter(!is.na(`Individuals using the Internet (% of population)`)) %>% 
+  ggplot(aes(x = Year, y = `Individuals using the Internet (% of population)`)) + 
+  geom_point() + 
+  geom_line() +
+  geom_vline(xintercept = 2002, linetype = "dashed", color = "red") +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "Percent of Individuals using the Internet in the US",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+
+us_internet_plot
+```
+
+## Ireland
+
+```{r}
+ireland <- all_data %>% 
+  filter(`Country Name` == "Ireland")
+```
+
+#### GDP Per Capita
+
+```{r}
+ireland_gdp_pc_plot <- ireland %>% 
+  ggplot(aes(x = Year, y = `GDP per capita (constant 2015 US$)`)) + 
+  geom_point() + 
+  geom_line() +
+  geom_vline(xintercept = 2006, linetype = "dashed", color = "red") +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "GDP Per Capita in Ireland",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+```
+
+#### Unemployment
+
+```{r}
+ireland_unemp_plot <- ireland %>% 
+  ggplot(aes(x = Year, y = `Unemployment, total (% of total labor force) (national estimate)`)) + 
+  geom_point() + 
+  geom_line() +
+  geom_vline(xintercept = 2006, linetype = "dashed", color = "red") +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "Unemployment in Ireland",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+```
+
+#### Armed Forces Personnel
+
+```{r}
+ireland_armed_forces_plot <- ireland %>% 
+  filter(!is.na(`Armed forces personnel (% of total labor force)`)) %>%
+  ggplot(aes(x = Year, y = `Armed forces personnel (% of total labor force)`)) + 
+  geom_point() + 
+  geom_line() +
+  geom_vline(xintercept = 2006, linetype = "dashed", color = "red") +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "Percent of Armed Forces Personel in Ireland",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+```
+
+#### Access to Electricity
+
+```{r}
+ireland_electricity_plot <- ireland %>% 
+  filter(!is.na(`Access to electricity (% of population)`)) %>% 
+  ggplot(aes(x = Year, y = `Access to electricity (% of population)`)) + 
+  geom_point() + 
+  geom_line() +
+  geom_vline(xintercept = 2006, linetype = "dashed", color = "red") +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "Percent of Population with Access to Electricity in Ireland",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+
+ireland_electricity_plot
+```
+
+#### Homicides
+
+```{r}
+ireland_homicide_plot <- ireland %>% 
+  filter(!is.na(`Intentional homicides (per 100,000 people)`)) %>% 
+  ggplot(aes(x = Year, y = `Intentional homicides (per 100,000 people)`)) + 
+  geom_point() + 
+  geom_line() +
+  geom_vline(xintercept = 2006, linetype = "dashed", color = "red") +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "Homicides per 100,000 people in Ireland",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+
+ireland_homicide_plot
+```
+
+#### Person Displaces Associated With Conflict
+
+Ireland has no data.
+
+#### Internet Usage
+
+```{r}
+ireland_internet_plot <- ireland %>% 
+  filter(!is.na(`Individuals using the Internet (% of population)`)) %>% 
+  ggplot(aes(x = Year, y = `Individuals using the Internet (% of population)`)) + 
+  geom_point() + 
+  geom_line() +
+  geom_vline(xintercept = 2006, linetype = "dashed", color = "red") +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "Percent of Individuals using the Internet in Ireland",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+
+ireland_internet_plot
+```
+
+## Saudi Arabia
+
+```{r}
+saudi_arabia <- all_data %>% 
+  filter(`Country Name` == "Saudi Arabia")
+```
+
+#### GDP Per Capita
+
+```{r}
+saudi_arabia_gdp_pc_plot <- saudi_arabia %>% 
+  ggplot(aes(x = Year, y = `GDP per capita (constant 2015 US$)`)) + 
+  geom_point() + 
+  geom_line() +
+  geom_vline(xintercept = 2012, linetype = "dashed", color = "red") +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "GDP Per Capita in Saudi Arabia",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+
+saudi_arabia_gdp_pc_plot
+
+```
+
+#### Unemployment
+
+```{r}
+saudi_arabia_unemp_plot <- saudi_arabia %>% 
+  filter(!is.na(`Unemployment, total (% of total labor force) (national estimate)`)) %>% 
+  ggplot(aes(x = Year, y = `Unemployment, total (% of total labor force) (national estimate)`)) + 
+  geom_point() + 
+  geom_line() +
+  geom_vline(xintercept = 2012, linetype = "dashed", color = "red") +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "Unemployment in Saudi Arabia",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+
+saudi_arabia_unemp_plot
+```
+
+#### Armed Forces Personnel
+
+```{r}
+
+saudi_arabia_armed_forces_plot <- saudi_arabia %>% 
+  filter(!is.na(`Armed forces personnel (% of total labor force)`)) %>%
+  ggplot(aes(x = Year, y = `Armed forces personnel (% of total labor force)`)) + 
+  geom_point() + 
+  geom_line() +
+  geom_vline(xintercept = 2012, linetype = "dashed", color = "red") +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "Percent of Armed Forces Personel in Saudi Arabia",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+
+```
+
+#### Access to Electricity
+
+```{r}
+saudi_arabia_electricity_plot <- saudi_arabia %>% 
+  filter(!is.na(`Access to electricity (% of population)`)) %>% 
+  ggplot(aes(x = Year, y = `Access to electricity (% of population)`)) + 
+  geom_point() + 
+  geom_line() +
+  geom_vline(xintercept = 2012, linetype = "dashed", color = "red") +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "Percent of Population with Access to Electricity in Saudi Arabia",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+
+saudi_arabia_electricity_plot
+```
+
+#### Homicides
+
+```{r}
+saudi_arabia_homicide_plot <- saudi_arabia %>% 
+  filter(!is.na(`Intentional homicides (per 100,000 people)`)) %>% 
+  ggplot(aes(x = Year, y = `Intentional homicides (per 100,000 people)`)) + 
+  geom_point() + 
+  geom_line() +
+  geom_vline(xintercept = 2012, linetype = "dashed", color = "red") +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "Homicides per 100,000 people in Saudi Arabia",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+
+saudi_arabia_homicide_plot
+```
+
+#### Person displaces associated with conflict
+
+Saudi Arabia has not data.
+
+#### Internet Usage
+
+```{r}
+saudi_arabia_internet_plot <- saudi_arabia %>% 
+  filter(!is.na(`Individuals using the Internet (% of population)`)) %>% 
+  ggplot(aes(x = Year, y = `Individuals using the Internet (% of population)`)) + 
+  geom_point() + 
+  geom_line() +
+  geom_vline(xintercept = 2012, linetype = "dashed", color = "red") +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "Percent of Individuals using the Internet in Saudi Arabia",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+
+saudi_arabia_internet_plot
+```
+
+## Brazil
+
+```{r}
+brazil <-  all_data %>% 
+  filter(`Country Name` == "Brazil")
+```
+
+#### GDP Per Capita
+
+```{r}
+brazil_gdp_pc_plot <- brazil %>% 
+  filter(!is.na(`GDP per capita (constant 2015 US$)`)) %>%
+  ggplot(aes(x = Year, y = `GDP per capita (constant 2015 US$)`)) + 
+  geom_point() + 
+  geom_line() +
+  geom_vline(xintercept = 2013, linetype = "dashed", color = "red") +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "GDP Per Capita in Brazil",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+
+brazil_gdp_pc_plot
+```
+
+#### Unemployment
+
+```{r}
+brazil_unemp_plot <- brazil %>% 
+  filter(!is.na(`Unemployment, total (% of total labor force) (national estimate)`)) %>% 
+  ggplot(aes(x = Year, y = `Unemployment, total (% of total labor force) (national estimate)`)) + 
+  geom_point() + 
+  geom_line() +
+  geom_vline(xintercept = 2013, linetype = "dashed", color = "red") +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "Unemployment in Brazil",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+
+brazil_unemp_plot
+```
+
+#### Armed Forces Personnel
+
+```{r}
+brazil_armed_forces_plot <- brazil %>% 
+  filter(!is.na(`Armed forces personnel (% of total labor force)`)) %>%
+  ggplot(aes(x = Year, y = `Armed forces personnel (% of total labor force)`)) + 
+  geom_point() + 
+  geom_line() +
+  geom_vline(xintercept = 2013, linetype = "dashed", color = "red") +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "Percent of Armed Forces Personel in Brazil",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+
+brazil_armed_forces_plot
+```
+
+#### Access to Electricity
+
+```{r}
+brazil_electricity_plot <- brazil %>% 
+  filter(!is.na(`Access to electricity (% of population)`)) %>% 
+  ggplot(aes(x = Year, y = `Access to electricity (% of population)`)) + 
+  geom_point() + 
+  geom_line() +
+  geom_vline(xintercept = 2013, linetype = "dashed", color = "red") +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "Percent of Population with Access to Electricity in Brazil",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+
+brazil_electricity_plot
+
+```
+
+#### Homicides
+
+```{r}
+brazil_homicide_plot <- brazil %>% 
+  filter(!is.na(`Intentional homicides (per 100,000 people)`)) %>% 
+  ggplot(aes(x = Year, y = `Intentional homicides (per 100,000 people)`)) + 
+  geom_point() + 
+  geom_line() +
+  geom_vline(xintercept = 2013, linetype = "dashed", color = "red") +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "Homicides per 100,000 people in Brazil",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+```
+
+#### Person Displaces Associated with Conflict
+
+Brazil doesn't have enough data.
+
+#### Internet Usage
+
+```{r}
+brazil_internet_plot <- brazil %>% 
+  filter(!is.na(`Individuals using the Internet (% of population)`)) %>% 
+  ggplot(aes(x = Year, y = `Individuals using the Internet (% of population)`)) + 
+  geom_point() + 
+  geom_line() +
+  geom_vline(xintercept = 2013, linetype = "dashed", color = "red") +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "Percent of Individuals using the Internet in Brazil",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+```
+
+## Kazakhstan
+
+```{r}
+kazakhstan <- all_data %>% 
+  filter(`Country Name` == "Kazakhstan")
+```
+
+#### GDP Per Capita
+
+```{r}
+kazakhstan_gdp_pc_plot <- kazakhstan %>% 
+  filter(!is.na(`GDP per capita (constant 2015 US$)`)) %>%
+  ggplot(aes(x = Year, y = `GDP per capita (constant 2015 US$)`)) + 
+  geom_point() + 
+  geom_line() +
+  geom_vline(xintercept = 2011, linetype = "dashed", color = "red") +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "GDP Per Capita in Kazakhstan",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+
+kazakhstan_gdp_pc_plot
+```
+
+#### Unemployment
+
+```{r}
+
+kazakhstan_unemp_plot <- kazakhstan %>% 
+  filter(!is.na(`Unemployment, total (% of total labor force) (national estimate)`)) %>% 
+  ggplot(aes(x = Year, y = `Unemployment, total (% of total labor force) (national estimate)`)) + 
+  geom_point() + 
+  geom_line() +
+  geom_vline(xintercept = 2011, linetype = "dashed", color = "red") +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "Unemployment in Kazakhstan",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+
+kazakhstan_unemp_plot
+```
+
+#### Armed Personnel Forces
+
+```{r}
+kazakhstan_armed_forces_plot <- kazakhstan %>% 
+  filter(!is.na(`Armed forces personnel (% of total labor force)`)) %>%
+  ggplot(aes(x = Year, y = `Armed forces personnel (% of total labor force)`)) + 
+  geom_point() + 
+  geom_line() +
+  geom_vline(xintercept = 2011, linetype = "dashed", color = "red") +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "Percent of Armed Forces Personel in Kazakhstan",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+```
+
+#### Access to Electricity
+
+```{r}
+kazakhstan_electricity_plot <- kazakhstan %>% 
+  filter(!is.na(`Access to electricity (% of population)`)) %>% 
+  ggplot(aes(x = Year, y = `Access to electricity (% of population)`)) + 
+  geom_point() + 
+  geom_line() +
+  geom_vline(xintercept = 2011, linetype = "dashed", color = "red") +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "Percent of Population with Access to Electricity in Kazakhstan",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+```
+
+#### Homicides
+
+```{r}
+kazakhstan_homicide_plot <- kazakhstan %>% 
+  filter(!is.na(`Intentional homicides (per 100,000 people)`)) %>% 
+  ggplot(aes(x = Year, y = `Intentional homicides (per 100,000 people)`)) + 
+  geom_point() + 
+  geom_line() +
+  geom_vline(xintercept = 2011, linetype = "dashed", color = "red") +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "Homicides per 100,000 people in Kazakhstan",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+```
+
+#### Person Displaces associated with Conflict
+
+Kazakhstan does not have enough data.
+
+#### Internet Usage
+
+```{r}
+
+kazakhstan_internet_plot <- kazakhstan %>% 
+  filter(!is.na(`Individuals using the Internet (% of population)`)) %>% 
+  ggplot(aes(x = Year, y = `Individuals using the Internet (% of population)`)) + 
+  geom_point() + 
+  geom_line() +
+  geom_vline(xintercept = 2011, linetype = "dashed", color = "red") +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "Percent of Individuals Using the Internet in Kazakhstan",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+
+kazakhstan_internet_plot
+```
+
+## Ghana
+
+```{r}
+ghana <- all_data %>% 
+  filter(`Country Name` == "Ghana")
+```
+
+#### GDP Per Capita
+
+```{r}
+ghana_gdp_pc_plot <- ghana %>% 
+  filter(!is.na(`GDP per capita (constant 2015 US$)`)) %>%
+  ggplot(aes(x = Year, y = `GDP per capita (constant 2015 US$)`)) + 
+  geom_point() + 
+  geom_line() +
+  geom_vline(xintercept = 2020, linetype = "dashed", color = "red") +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "GDP Per Capita in Ghana",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+```
+
+#### Unemployment
+
+```{r}
+ghana_unemp_plot <- ghana %>%  
+  filter(!is.na(`Unemployment, total (% of total labor force) (national estimate)`)) %>% 
+  ggplot(aes(x = Year, y = `Unemployment, total (% of total labor force) (national estimate)`)) + # source to still connect lines https://statisticsglobe.com/connect-lines-across-missing-values-ggplot2-line-plot-r
+  geom_point() + 
+  geom_line() +
+  geom_vline(xintercept = 2020, linetype = "dashed", color = "red") +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "Unemployment in Ghana",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+
+ghana_unemp_plot
+```
+
+#### Armed Forces Personnel
+
+```{r}
+ghana_armed_forces_plot <- ghana %>% 
+  filter(!is.na(`Armed forces personnel (% of total labor force)`)) %>% 
+  ggplot(aes(x = Year, y = `Armed forces personnel (% of total labor force)`)) + 
+  geom_point() + 
+  geom_line() +
+  geom_vline(xintercept = 2020, linetype = "dashed", color = "red") +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "Percent of Armed Forces Personel in Ghana",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+
+```
+
+#### Access to Electricity
+
+```{r}
+ghana_electricity_plot <- ghana %>% 
+  filter(!is.na(`Access to electricity (% of population)`)) %>% 
+  ggplot(aes(x = Year, y = `Access to electricity (% of population)`)) + 
+  geom_point() + 
+  geom_line() +
+  geom_vline(xintercept = 2020, linetype = "dashed", color = "red") +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "Percent of Population with Access to Electricity in Ghana",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+
+ghana_electricity_plot
+
+```
+
+#### Homicides
+
+```{r}
+ghana_homicide_plot <- ghana %>% 
+  filter(!is.na(`Intentional homicides (per 100,000 people)`)) %>% 
+  ggplot(aes(x = Year, y = `Intentional homicides (per 100,000 people)`)) + 
+  geom_point() + 
+  geom_line() +
+  geom_vline(xintercept = 2020, linetype = "dashed", color = "red") +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "Homicides per 100,000 people in Ghana",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+
+ghana_homicide_plot
+```
+
+#### Person Displaces Associated with Conflict
+
+```{r}
+ghana_displaced_persons_plot <- ghana %>% 
+  filter(!is.na(`Internally displaced persons, new displacement associated with conflict and violence (number of cases)`)) %>% 
+  ggplot(aes(x = Year, y = `Internally displaced persons, new displacement associated with conflict and violence (number of cases)`)) + 
+  geom_point() + 
+  geom_line() +
+  geom_vline(xintercept = 2020, linetype = "dashed", color = "red") +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "Persons Displaced Due to Violence in Ghana",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+
+ghana_displaced_persons_plot
+
+```
+
+#### Internet Usage
+
+```{r}
+ghana_internet_plot <- ghana %>% 
+  filter(!is.na(`Individuals using the Internet (% of population)`)) %>% 
+  ggplot(aes(x = Year, y = `Individuals using the Internet (% of population)`)) + 
+  geom_point() + 
+  geom_line() +
+  geom_vline(xintercept = 2020, linetype = "dashed", color = "red") +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "Percent of Individuals using the Internet in Ghana",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+
+ghana_internet_plot
+```
+
+## Sudan
+
+```{r}
+sudan <- all_data %>% 
+  filter(`Country Name` == "Sudan")
+```
+
+#### GDP Per Capita
+
+```{r}
+sudan_gdp_pc_plot <- sudan %>% 
+  filter(!is.na(`GDP per capita (constant 2015 US$)`)) %>%
+  ggplot(aes(x = Year, y = `GDP per capita (constant 2015 US$)`)) + 
+  geom_point() + 
+  geom_line() +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "GDP Per Capita in Sudan",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+```
+
+#### Unemployment
+
+```{r}
+sudan_unemp_plot <- sudan %>% 
+  filter(!is.na(`Unemployment, total (% of total labor force) (national estimate)`)) %>% 
+  ggplot(aes(x = Year, y = `Unemployment, total (% of total labor force) (national estimate)`)) + 
+  geom_point() + 
+  geom_line() +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "Unemployment in Sudan",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+```
+
+#### Armed Forces Personnel
+
+```{r}
+sudan_armed_forces_plot <- sudan %>% 
+  filter(!is.na(`Armed forces personnel (% of total labor force)`)) %>% 
+  ggplot(aes(x = Year, y = `Armed forces personnel (% of total labor force)`)) + 
+  geom_point() + 
+  geom_line() +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "Percent of Armed Forces Personel in Sudan",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+```
+
+#### Access to Electricity
+
+```{r}
+sudan_electricity_plot <- sudan %>%
+  filter(!is.na(`Access to electricity (% of population)`)) %>% 
+  ggplot(aes(x = Year, y = `Access to electricity (% of population)`)) + 
+  geom_point() + 
+  geom_line() +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "Percent of Population with Access to Electricity in Sudan",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+
+```
+
+#### Homicides
+
+Sudan does not have enough data.
+
+#### Person Displaces Associated with Conflict
+
+```{r}
+sudan_displaced_persons_plot <- sudan %>% 
+  ggplot(aes(x = Year, y = `Internally displaced persons, new displacement associated with conflict and violence (number of cases)`)) + 
+  geom_point() + 
+  geom_line() +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "Persons Displaced Due to Violence in Sudan",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+
+sudan_displaced_persons_plot
+```
+
+#### Internet Usage
+
+```{r}
+sudan_internet_plot <- sudan %>%
+  filter(!is.na(`Individuals using the Internet (% of population)`)) %>% 
+  ggplot(aes(x = Year, y = `Individuals using the Internet (% of population)`)) + 
+  geom_point() + 
+  geom_line() +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "Percent of Individuals using the Internet in Sudan",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+```
+
+## Yemen
+
+```{r}
+yemen <- all_data %>% 
+  filter(`Country Name` == "Yemen, Rep.")
+```
+
+#### GDP Per Capita
+
+```{r}
+yemen_gdp_pc_plot <- yemen %>% 
+  filter(!is.na(`GDP per capita (constant 2015 US$)`)) %>%
+  ggplot(aes(x = Year, y = `GDP per capita (constant 2015 US$)`)) + 
+  geom_point() + 
+  geom_line() +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "GDP Per Capita in Yemen",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+```
+
+#### Unemployment
+
+```{r}
+yemen_unemp_plot <- yemen %>% 
+  filter(!is.na(`Unemployment, total (% of total labor force) (national estimate)`)) %>% 
+  ggplot(aes(x = Year, y = `Unemployment, total (% of total labor force) (national estimate)`)) + 
+  geom_point() + 
+  geom_line() +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "Unemployment in Yemen",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+```
+
+#### Armed Forces Personnel
+
+```{r}
+yemen_armed_forces_plot <- yemen %>% 
+  filter(!is.na(`Armed forces personnel (% of total labor force)`)) %>%
+  ggplot(aes(x = Year, y = `Armed forces personnel (% of total labor force)`)) + 
+  geom_point() + 
+  geom_line() +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "Percent of Armed Forces Personel in Yemen",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+
+yemen_armed_forces_plot
+```
+
+#### Access to Electricity
+
+```{r}
+yemen_electricity_plot <- yemen %>% 
+  filter(!is.na(`Access to electricity (% of population)`)) %>% 
+  ggplot(aes(x = Year, y = `Access to electricity (% of population)`)) + 
+  geom_point() + 
+  geom_line() +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "Percent of Population with Access to Electricity in Yemen",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+
+yemen_electricity_plot
+```
+
+#### Homicides
+
+```{r}
+yemen_homicide_plot <- yemen %>% 
+  filter(!is.na(`Intentional homicides (per 100,000 people)`)) %>% 
+  ggplot(aes(x = Year, y = `Intentional homicides (per 100,000 people)`)) + 
+  geom_point() + 
+  geom_line() +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "Homicides per 100,000 people in Yemen",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+```
+
+#### Person Displaces Associated with Conflict
+
+```{r}
+yemen_displaced_persons_plot <- yemen %>% 
+  ggplot(aes(x = Year, y = `Internally displaced persons, new displacement associated with conflict and violence (number of cases)`)) + 
+  geom_point() + 
+  geom_line() +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "Persons Displaced Due to Violence in Yemen",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+```
+
+#### Internet Usage
+
+```{r}
+yemen_internet_plot <- yemen %>% 
+  filter(!is.na(`Individuals using the Internet (% of population)`)) %>% 
+  ggplot(aes(x = Year, y = `Individuals using the Internet (% of population)`)) + 
+  geom_point() + 
+  geom_line() +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "Percent of Individuals using the Internet in Yemen",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+
+yemen_internet_plot
+```
+
+## Afghanistan
+
+```{r}
+afghanistan <- all_data %>% 
+  filter(`Country Name` == "Afghanistan")
+```
+
+#### GDP Per Capita
+
+```{r}
+afghanistan_gdp_pc_plot <- afghanistan %>% 
+  filter(!is.na(`GDP per capita (constant 2015 US$)`)) %>%
+  ggplot(aes(x = Year, y = `GDP per capita (constant 2015 US$)`)) + 
+  geom_point() + 
+  geom_line() +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "GDP Per Capita in Afghanistan",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+```
+
+#### Unemployment
+
+```{r}
+afghanistan_unemp_plot <- afghanistan %>% 
+  filter(!is.na(`Unemployment, total (% of total labor force) (national estimate)`)) %>% 
+  ggplot(aes(x = Year, y = `Unemployment, total (% of total labor force) (national estimate)`)) + 
+  geom_point() + 
+  geom_line() +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "Unemployment in Afghanistan",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+
+afghanistan_unemp_plot
+```
+
+#### Armed Forces Personnel
+
+```{r}
+afghanistan_armed_forces_plot <- afghanistan %>% 
+  filter(!is.na(`Armed forces personnel (% of total labor force)`)) %>%
+  ggplot(aes(x = Year, y = `Armed forces personnel (% of total labor force)`)) + 
+  geom_point() + 
+  geom_line() +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "Percent of Armed Forces Personel in Afghanistan",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+```
+
+#### Access to Electricity
+
+```{r}
+afghanistan_electricity_plot <- afghanistan %>% 
+  filter(!is.na(`Access to electricity (% of population)`)) %>% 
+  ggplot(aes(x = Year, y = `Access to electricity (% of population)`)) + 
+  geom_point() + 
+  geom_line() +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "Percent of Population with Access to Electricity in Afghanistan",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+
+afghanistan_electricity_plot
+```
+
+#### Homicides
+
+```{r}
+afghanistan_homicide_plot <- afghanistan %>% 
+  filter(!is.na(`Intentional homicides (per 100,000 people)`)) %>% 
+  ggplot(aes(x = Year, y = `Intentional homicides (per 100,000 people)`)) + 
+  geom_point() + 
+  geom_line() +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "Homicides per 100,000 people in Afghanistan",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+
+afghanistan_homicide_plot
+```
+
+#### Person Displaces Associated with Conflict
+
+```{r}
+afghanistan_displaced_persons_plot <- afghanistan %>% 
+  ggplot(aes(x = Year, y = `Internally displaced persons, new displacement associated with conflict and violence (number of cases)`)) + 
+  geom_point() + 
+  geom_line() +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "Persons Displaced Due to Violence in Afghanistan",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+
+afghanistan_displaced_persons_plot
+```
+
+#### Internet Usage
+
+```{r}
+afghanistan_internet_plot <- afghanistan %>% 
+  filter(!is.na(`Individuals using the Internet (% of population)`)) %>% 
+  ggplot(aes(x = Year, y = `Individuals using the Internet (% of population)`)) + 
+  geom_point() + 
+  geom_line() +
+  scale_x_continuous(breaks = all_data$Year) +
+  labs(
+    title = "Percent of Individuals Using the Internet in Afghanistan",
+    subtitle = "1990-2025"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust=0.5))
+
+afghanistan_internet_plot
+```
+
+# Analysis
+
+*Disclaimer: In analysis, The year where a country hit 50% or more internet usage will be referred to as "the mark" for simplicity.*
+
+We will take a look at each indicator for a country all together in one graph.
+
+### USA
+
+```{r}
+us_gdp_pc_plot + us_unemp_plot + us_armed_forces_plot + us_homicide_plot + us_electricity_plot + us_internet_plot
+
+```
+
+Looking at this model, GDP per capita was steadily rising before and after the United States passed the 50% internet usage. The unemployment rate fluctuated throughout the years, noting a sharp increase in the years before the 50% mark, dropping there after before spiking again. Armed forces personnel has steadily dropped before the 50% mark and there after. Homicides have trended downwards before the mark.
+
+Lets look at some modeling for the United States of America
+
+```{r}
+usa_lm <- lm(`Individuals using the Internet (% of population)` ~ `GDP per capita (constant 2015 US$)` + `Intentional homicides (per 100,000 people)` + `Access to electricity (% of population)` + `Armed forces personnel (% of total labor force)` + `Unemployment, total (% of total labor force) (national estimate)`, data = usa)
+
+summary(usa_lm)
+```
+
+Looking at this we can look at the estimate, this shows us a positive relationship in GDP per Capita, armed forces personnel, and unemployment, meaning that they are positively significant. While homicides is showing that it is negatively significant.
+
+#### Ireland
+
+```{r}
+ireland_gdp_pc_plot + ireland_unemp_plot + ireland_armed_forces_plot + ireland_homicide_plot + ireland_electricity_plot + ireland_internet_plot
+
+```
+
+Looking at the graphs above for Ireland, GDP per capital rose steadily, after the 50% mark there was a small dip then a continuation in steady rise. Before the 50% mark unemployment dropped significantly, then experienced a strong spike after the mark before dropping again. Percent Armed forces has shown a steady decline before and after the 50% mark. Homicides has been rapidly showing growth and decline it is showing no trend.
+
+```{r}
+ireland_lm <-  lm(`Individuals using the Internet (% of population)` ~ `GDP per capita (constant 2015 US$)` + `Intentional homicides (per 100,000 people)` + `Access to electricity (% of population)` + `Armed forces personnel (% of total labor force)` + `Unemployment, total (% of total labor force) (national estimate)`, data = ireland)
+summary(ireland_lm)
+
+```
+
+The estimate in the line above confirms the line showed in the graphs above for GDP and Army Personnel. It shows that they are positively significant.
+
+#### Saudi Arabia
+
+```{r}
+saudi_arabia_gdp_pc_plot + saudi_arabia_unemp_plot +saudi_arabia_armed_forces_plot + saudi_arabia_homicide_plot + saudi_arabia_electricity_plot + saudi_arabia_internet_plot
+
+```
+
+For Saudi Arabia, GDP per capita showed significant decline. It decreased for a while then right before the 50% mark showed increase. Unemployment showed steady rates before having a sharp increase then decrease after the 50% mark. Percent of armed forces fell steadily before and after the 50% mark. Homicides was high but then showed a fall before the 50% mark with a continued decline after. Although Saudi Arabia has gaps in its data. Electricity showed steady increase.
+
+```{r}
+saudi_arabia_lm <- lm(`Individuals using the Internet (% of population)` ~ `GDP per capita (constant 2015 US$)` + `Intentional homicides (per 100,000 people)` + `Access to electricity (% of population)` + `Armed forces personnel (% of total labor force)` + `Unemployment, total (% of total labor force) (national estimate)`, data = saudi_arabia)
+summary(saudi_arabia_lm)
+```
+
+All of these show negative statistical significance.
+
+#### Higher Income Country Analysis.
+
+The only consistent factor is that this is a constant drop in Armed Forces Personnel before the 50% mark. This could suggest that a decrease in conflict leads to an increase internet usage. Also GDP per capita showed increase after the 50% mark across the countries. This shows the how they are statistically positive across the three countries. Electricity access didn't seem to have an effect, there was consistency across all three countries in this factor. Unemployment and homicides didn't show a relationship that was too obvious or we took note of.
+
+#### Brazil
+
+```{r}
+brazil_gdp_pc_plot + brazil_unemp_plot + brazil_armed_forces_plot + brazil_homicide_plot + brazil_electricity_plot + brazil_internet_plot
+
+```
+
+GDP increased steadily before the 50% mark and then took a small dip afterward before continuing it's upward trend. Unemployment lowered before the mark showing an increase right after hitting that 50% mark. There was a huge spike in armed forces personnel in the late 1990s, but it steadily dropped off until it hit the mark and there after the 50% mark. Homicides showed an increase followed by a small decrease before the 50% mark and a little after. There isn't any obvious relationship to the fluctuation and the 50% mark. Increased electricity appears to have an influence on the mark. The 50% mark was hit at the same time the access was almost at 100%. Looking at these plots, it appears that internet usage seems to increase more sharply as the armed forces starts to decrease.
+
+```{r}
+brazil_lm <- lm(`Individuals using the Internet (% of population)` ~ `GDP per capita (constant 2015 US$)` + `Intentional homicides (per 100,000 people)` + `Access to electricity (% of population)` + `Armed forces personnel (% of total labor force)` + `Unemployment, total (% of total labor force) (national estimate)`, data = brazil)
+summary(brazil_lm)
+```
+
+The most statistically significant factors were Unemployment, and GDP per capita. Electricity and armed forces still showed stastically negative significance.
+
+#### Kazakhstan
+
+```{r}
+
+kazakhstan_gdp_pc_plot + kazakhstan_unemp_plot + kazakhstan_armed_forces_plot + kazakhstan_homicide_plot + kazakhstan_electricity_plot + kazakhstan_internet_plot
+
+```
+
+```{r}
+kazakhstan_lm <- lm(`Individuals using the Internet (% of population)` ~ `GDP per capita (constant 2015 US$)` + `Intentional homicides (per 100,000 people)` + `Access to electricity (% of population)` + `Armed forces personnel (% of total labor force)` + `Unemployment, total (% of total labor force) (national estimate)`, data = kazakhstan)
+summary(kazakhstan_lm)
+```
+
+#### Ghana
+
+```{r}
+ghana_gdp_pc_plot + ghana_unemp_plot + ghana_armed_forces_plot + ghana_homicide_plot + ghana_electricity_plot + ghana_displaced_persons_plot + ghana_internet_plot
+
+```
+
+GDP Per capita steadily increased throughout all years. Unemployment showed a downtrend though out the years. Percent armed forces showed a steady trend especially towards the 50% mark. Homicides showed no clear pattern to show any sort relationship. Access to electricity has been trending upwards pretty steadily. Ghana is the first country we are looking at displaced persons due to violence. There isn't too much data but this indicator does show a decease.
+
+```{r}
+ghana_lm <- lm(`Individuals using the Internet (% of population)` ~ `GDP per capita (constant 2015 US$)` + `Intentional homicides (per 100,000 people)` + `Access to electricity (% of population)` + `Armed forces personnel (% of total labor force)` + `Unemployment, total (% of total labor force) (national estimate)`, data = ghana)
+summary(ghana_lm)
+```
+
+There was a lot of missing data, it wasn't useful and confirming those relationships above.
+
+#### Middle Income Countries Analysis
+
+There is a steady rise across the three middle income countries of GDP per capita. This seems to support the rise in internet usage across the countries as well. The percent of people in armed forces decreasing is also consistent across all three middle income countries. This is also something shown within the higher income countries. Also a there is a trend across these middle income countries of increasing internet usage and electricity.
+
+#### Sudan
+
+```{r}
+sudan_gdp_pc_plot + sudan_armed_forces_plot + sudan_electricity_plot + sudan_displaced_persons_plot + sudan_internet_plot
+
+```
+
+Sudan looks a little different, they are country we are looking at that never reached that 50% internet usage benchmark. GDP per capita is at a rapid decline after an increase that ended in 2007. There was not enough data on the unemployment rate. Armed forces showed lots of increases and decreases with a large incline and decline later. Electricity access did show a steady increase but was lower compared to the other countries we have worked with. Persons Displaced due to violence showed a large increase recently. The increase in internet and the increase inelectricity seem to show a close following of each others trends.
+
+There was not enough data for this country to perform modeling.
+
+#### Yemen
+
+```{r}
+yemen_gdp_pc_plot + yemen_unemp_plot + yemen_armed_forces_plot + yemen_homicide_plot + yemen_electricity_plot + yemen_displaced_persons_plot + yemen_internet_plot
+
+```
+
+For Yemen GDP per capita shows how it has recently been declining. The percent of armed forces has shown steady decline with a few larger dips. Homicides has shown a trend of increasing. Like with Sudan electricity access is increasing but is still under the other countries we have looked at, countries that have met the 50% mark. Displaced persons due to violence has a large spike but is declining. This is the first country we have seen where internet usage is falling.
+
+```{r}
+yemen_lm <- lm(`Individuals using the Internet (% of population)` ~ `GDP per capita (constant 2015 US$)` + `Intentional homicides (per 100,000 people)` + `Access to electricity (% of population)` + `Armed forces personnel (% of total labor force)` + `Unemployment, total (% of total labor force) (national estimate)`, data = yemen)
+summary(yemen_lm)
+```
+
+There is not enough data in the modeling to be useful.
+
+#### Afghanistan
+
+```{r}
+afghanistan_gdp_pc_plot + afghanistan_armed_forces_plot + afghanistan_homicide_plot + afghanistan_electricity_plot + afghanistan_displaced_persons_plot + afghanistan_internet_plot
+
+```
+
+For Afghanistan GDP per Capita is decreasing. The percent of Armed forces had a strong increase followed by a strong decrease. The more recent data shows though that is in declining. Homicides has shown a decline. There seems to be a close relation in the trends of access to electricity and Internet usage. Displaced persons due to violence didn't have a lot of data in the most recent years but declined in the last year there was data available.
+
+```{r}
+afghanistan_lm <- lm(`Individuals using the Internet (% of population)` ~ `GDP per capita (constant 2015 US$)` + `Intentional homicides (per 100,000 people)` + `Access to electricity (% of population)` + `Armed forces personnel (% of total labor force)` + `Unemployment, total (% of total labor force) (national estimate)`, data = afghanistan)
+summary(afghanistan_lm)
+```
+
+There is not enough data in modeling for Afghanistan to be useful.
+
+#### Low Income Countries Analysis
+
+None of the low income countries got over about 1/4 population usage. Within the low income countries, all three showed decreasing levels of GDP per capita, and displaced persons due to violence. They also, all three, had a varying percentage of people in the armed forces. Though this we can suggest that instability has a strong affect on internet usage. Also across all of the lower income countries there was never enough data to create an effective model.
+
+# Conclusion
+
+A country's adaptation of internet usage appears to be directly tied to a country's overall stability. Countries with less than 50% internet adaptation had unstable and decreasing GDP Per Capita, as well as percentage of population in the armed forces. Also, countries with less access to electricity had less percentages of people using the internet. These countries also had displaced persons due to violence. There is no one specific indicator for instability, but all of those factors combined are defiantly symptoms. Countries that crossed the 50% internet usage threshold had increasing GDP Per Capita's, decreasing people in the armed forces, and near 100% electricity access, suggesting stability in that country. This can be clearly seen in the middle income country of Brazil, where the 50% mark is passed almost right as the electricity access indicator nears 100%. While the plots and models suggest general instability as a driving factor for internet usage, there are some limitations to these results. For starters, time series data tends to have lots of variation and instability, and no transformations were done to this data in an attempt to correct that. Also, several countries, especially the low income ones had lots of missing data. This was dropped in order to conduct analysis, and missing points were skipped over in the line plots in order to preserve a pattern. Lastly, some results could be coincidental. For example, Unemployment and/or homicide was statistically significant in several of the country's models, however it is unlikely that one has a direct effect on the other. It is more plausible that there is another factor or backdoor path that is affecting them both, like political or regional instability. Overall, more analysis will need to be done to confirm an exact causal relationship between indicators and internet usage, however our preliminary results do support that a country's overall stability contributes to a country's internet adaptation.
