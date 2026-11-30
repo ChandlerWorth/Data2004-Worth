@@ -1386,16 +1386,6 @@ us_gdp_pc_plot + us_unemp_plot + us_armed_forces_plot + us_homicide_plot + us_el
 
 Looking at this model, GDP per capita was steadily rising before and after the United States passed the 50% internet usage. The unemployment rate fluctuated throughout the years, noting a sharp increase in the years before the 50% mark, dropping there after before spiking again. Armed forces personnel has steadily dropped before the 50% mark and there after. Homicides have trended downwards before the mark.
 
-Lets look at some modeling for the United States of America
-
-```{r}
-usa_lm <- lm(`Individuals using the Internet (% of population)` ~ `GDP per capita (constant 2015 US$)` + `Intentional homicides (per 100,000 people)` + `Access to electricity (% of population)` + `Armed forces personnel (% of total labor force)` + `Unemployment, total (% of total labor force) (national estimate)`, data = usa)
-
-summary(usa_lm)
-```
-
-Looking at this we can look at the estimate, this shows us a positive relationship in GDP per Capita, armed forces personnel, and unemployment, meaning that they are positively significant. While homicides is showing that it is negatively significant.
-
 #### Ireland
 
 ```{r}
@@ -1405,14 +1395,6 @@ ireland_gdp_pc_plot + ireland_unemp_plot + ireland_armed_forces_plot + ireland_h
 
 Looking at the graphs above for Ireland, GDP per capital rose steadily, after the 50% mark there was a small dip then a continuation in steady rise. Before the 50% mark unemployment dropped significantly, then experienced a strong spike after the mark before dropping again. Percent Armed forces has shown a steady decline before and after the 50% mark. Homicides has been rapidly showing growth and decline it is showing no trend.
 
-```{r}
-ireland_lm <-  lm(`Individuals using the Internet (% of population)` ~ `GDP per capita (constant 2015 US$)` + `Intentional homicides (per 100,000 people)` + `Access to electricity (% of population)` + `Armed forces personnel (% of total labor force)` + `Unemployment, total (% of total labor force) (national estimate)`, data = ireland)
-summary(ireland_lm)
-
-```
-
-The estimate in the line above confirms the line showed in the graphs above for GDP and Army Personnel. It shows that they are positively significant.
-
 #### Saudi Arabia
 
 ```{r}
@@ -1421,13 +1403,6 @@ saudi_arabia_gdp_pc_plot + saudi_arabia_unemp_plot +saudi_arabia_armed_forces_pl
 ```
 
 For Saudi Arabia, GDP per capita showed significant decline. It decreased for a while then right before the 50% mark showed increase. Unemployment showed steady rates before having a sharp increase then decrease after the 50% mark. Percent of armed forces fell steadily before and after the 50% mark. Homicides was high but then showed a fall before the 50% mark with a continued decline after. Although Saudi Arabia has gaps in its data. Electricity showed steady increase.
-
-```{r}
-saudi_arabia_lm <- lm(`Individuals using the Internet (% of population)` ~ `GDP per capita (constant 2015 US$)` + `Intentional homicides (per 100,000 people)` + `Access to electricity (% of population)` + `Armed forces personnel (% of total labor force)` + `Unemployment, total (% of total labor force) (national estimate)`, data = saudi_arabia)
-summary(saudi_arabia_lm)
-```
-
-All of these show negative statistical significance.
 
 #### Higher Income Country Analysis.
 
@@ -1442,24 +1417,12 @@ brazil_gdp_pc_plot + brazil_unemp_plot + brazil_armed_forces_plot + brazil_homic
 
 GDP increased steadily before the 50% mark and then took a small dip afterward before continuing it's upward trend. Unemployment lowered before the mark showing an increase right after hitting that 50% mark. There was a huge spike in armed forces personnel in the late 1990s, but it steadily dropped off until it hit the mark and there after the 50% mark. Homicides showed an increase followed by a small decrease before the 50% mark and a little after. There isn't any obvious relationship to the fluctuation and the 50% mark. Increased electricity appears to have an influence on the mark. The 50% mark was hit at the same time the access was almost at 100%. Looking at these plots, it appears that internet usage seems to increase more sharply as the armed forces starts to decrease.
 
-```{r}
-brazil_lm <- lm(`Individuals using the Internet (% of population)` ~ `GDP per capita (constant 2015 US$)` + `Intentional homicides (per 100,000 people)` + `Access to electricity (% of population)` + `Armed forces personnel (% of total labor force)` + `Unemployment, total (% of total labor force) (national estimate)`, data = brazil)
-summary(brazil_lm)
-```
-
-The most statistically significant factors were Unemployment, and GDP per capita. Electricity and armed forces still showed stastically negative significance.
-
 #### Kazakhstan
 
 ```{r}
 
 kazakhstan_gdp_pc_plot + kazakhstan_unemp_plot + kazakhstan_armed_forces_plot + kazakhstan_homicide_plot + kazakhstan_electricity_plot + kazakhstan_internet_plot
 
-```
-
-```{r}
-kazakhstan_lm <- lm(`Individuals using the Internet (% of population)` ~ `GDP per capita (constant 2015 US$)` + `Intentional homicides (per 100,000 people)` + `Access to electricity (% of population)` + `Armed forces personnel (% of total labor force)` + `Unemployment, total (% of total labor force) (national estimate)`, data = kazakhstan)
-summary(kazakhstan_lm)
 ```
 
 #### Ghana
@@ -1471,12 +1434,6 @@ ghana_gdp_pc_plot + ghana_unemp_plot + ghana_armed_forces_plot + ghana_homicide_
 
 GDP Per capita steadily increased throughout all years. Unemployment showed a downtrend though out the years. Percent armed forces showed a steady trend especially towards the 50% mark. Homicides showed no clear pattern to show any sort relationship. Access to electricity has been trending upwards pretty steadily. Ghana is the first country we are looking at displaced persons due to violence. There isn't too much data but this indicator does show a decease.
 
-```{r}
-ghana_lm <- lm(`Individuals using the Internet (% of population)` ~ `GDP per capita (constant 2015 US$)` + `Intentional homicides (per 100,000 people)` + `Access to electricity (% of population)` + `Armed forces personnel (% of total labor force)` + `Unemployment, total (% of total labor force) (national estimate)`, data = ghana)
-summary(ghana_lm)
-```
-
-There was a lot of missing data, it wasn't useful and confirming those relationships above.
 
 #### Middle Income Countries Analysis
 
@@ -1489,9 +1446,8 @@ sudan_gdp_pc_plot + sudan_armed_forces_plot + sudan_electricity_plot + sudan_dis
 
 ```
 
-Sudan looks a little different, they are country we are looking at that never reached that 50% internet usage benchmark. GDP per capita is at a rapid decline after an increase that ended in 2007. There was not enough data on the unemployment rate. Armed forces showed lots of increases and decreases with a large incline and decline later. Electricity access did show a steady increase but was lower compared to the other countries we have worked with. Persons Displaced due to violence showed a large increase recently. The increase in internet and the increase inelectricity seem to show a close following of each others trends.
+Sudan looks a little different, they are country we are looking at that never reached that 50% internet usage benchmark. GDP per capita is at a rapid decline after an increase that ended in 2007. There was not enough data on the unemployment rate. Armed forces showed lots of increases and decreases with a large incline and decline later. Electricity access did show a steady increase but was lower compared to the other countries we have worked with. Persons Displaced due to violence showed a large increase recently. The increase in internet and the increase in electricity seem to show a close following of each others trends.
 
-There was not enough data for this country to perform modeling.
 
 #### Yemen
 
@@ -1502,13 +1458,6 @@ yemen_gdp_pc_plot + yemen_unemp_plot + yemen_armed_forces_plot + yemen_homicide_
 
 For Yemen GDP per capita shows how it has recently been declining. The percent of armed forces has shown steady decline with a few larger dips. Homicides has shown a trend of increasing. Like with Sudan electricity access is increasing but is still under the other countries we have looked at, countries that have met the 50% mark. Displaced persons due to violence has a large spike but is declining. This is the first country we have seen where internet usage is falling.
 
-```{r}
-yemen_lm <- lm(`Individuals using the Internet (% of population)` ~ `GDP per capita (constant 2015 US$)` + `Intentional homicides (per 100,000 people)` + `Access to electricity (% of population)` + `Armed forces personnel (% of total labor force)` + `Unemployment, total (% of total labor force) (national estimate)`, data = yemen)
-summary(yemen_lm)
-```
-
-There is not enough data in the modeling to be useful.
-
 #### Afghanistan
 
 ```{r}
@@ -1518,12 +1467,6 @@ afghanistan_gdp_pc_plot + afghanistan_armed_forces_plot + afghanistan_homicide_p
 
 For Afghanistan GDP per Capita is decreasing. The percent of Armed forces had a strong increase followed by a strong decrease. The more recent data shows though that is in declining. Homicides has shown a decline. There seems to be a close relation in the trends of access to electricity and Internet usage. Displaced persons due to violence didn't have a lot of data in the most recent years but declined in the last year there was data available.
 
-```{r}
-afghanistan_lm <- lm(`Individuals using the Internet (% of population)` ~ `GDP per capita (constant 2015 US$)` + `Intentional homicides (per 100,000 people)` + `Access to electricity (% of population)` + `Armed forces personnel (% of total labor force)` + `Unemployment, total (% of total labor force) (national estimate)`, data = afghanistan)
-summary(afghanistan_lm)
-```
-
-There is not enough data in modeling for Afghanistan to be useful.
 
 #### Low Income Countries Analysis
 
