@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Caroline Katko, Chandler Worth, Forever Tungate">
+
+<title>Final Project</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="Final Report _files/libs/clipboard/clipboard.min.js"></script>
+<script src="Final Report _files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="Final Report _files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="Final Report _files/libs/quarto-html/popper.min.js"></script>
+<script src="Final Report _files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="Final Report _files/libs/quarto-html/anchor.min.js"></script>
+<link href="Final Report _files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="Final Report _files/libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="Final Report _files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="Final Report _files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="Final Report _files/libs/bootstrap/bootstrap-917079515d91bccb85b543faf8aa8bb6.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="Final Report _files/libs/pagedtable-1.1/css/pagedtable.css" rel="stylesheet">
+<script src="Final Report _files/libs/pagedtable-1.1/js/pagedtable.js"></script>
+
+
+</head>
+
+<body class="fullcontent quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Final Project</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Caroline Katko, Chandler Worth, Forever Tungate </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="final-project-global-internet-usage" class="level1">
+<h1>Final Project: Global Internet Usage</h1>
+<section id="internet-usage" class="level2">
+<h2 class="anchored" data-anchor-id="internet-usage">Internet Usage</h2>
+<p>What is the change in internet usage over countries? What are the trends? What is the data saying or missing? Does GDP predict Internet Usage? In the report below we are hoping to answer some of these questions using data from the World Bank Group’s Open Data.</p>
+<p>The World Bank Data gives information on various data of a country, for examples economic, and different demographic indicators. When combing through the data one of the main things we found was the “Individuals using the Internet (% of population.)” This is a variable that shows the percentage of a countries population that uses the internet. We thought this would be interesting to explore more because this data set also gives us GDP per captia, and unemployment rates, which we can utilize to see if there is a correlation between factors.</p>
+<p>For our project we wanted to look at factors that influence internet usage across countries. Specifically we are wanting to look at economic and social factors, such as GDP per capita, unemployment rates, and how those may possibly affect levels of internet usage. We can define a country as having a high level of internet usage if that country has more than 50% of the population able to utilize internet. Countries with less that that 50% of the population internet usage will be defined as low. If a country does have a more than 50% internet usage per the population size we can mark these countries as a 1, and those countries who are less than 50% we can mark with a 0. From there we can use this to identify potential correlation between internet usage and other variables .</p>
+<p>First we want to take each country and find the first year they have collected data on internet usage and also when it switches from a 0 to 1, meaning it is above 50%.</p>
+<p>Here we can make a table showing each country and it’s first year of internet data, and the year it changes to over 50% in data.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["countries"],"name":[1],"type":["chr"],"align":["left"]},{"label":["first_year_with_internet_data"],"name":[2],"type":["dbl"],"align":["right"]},{"label":["first_year_over_50_percent"],"name":[3],"type":["dbl"],"align":["right"]}],"data":[{"1":"USA","2":"1990","3":"2002"},{"1":"Ireland","2":"1990","3":"2006"},{"1":"Saudi Arabia","2":"1995","3":"2012"},{"1":"Brazil","2":"1990","3":"2013"},{"1":"Kazahksan","2":"1994","3":"2011"},{"1":"Ghana","2":"1995","3":"2020"},{"1":"Sudan","2":"NA","3":"NA"},{"1":"Yemen","2":"1996","3":"NA"},{"1":"Afghanistan","2":"2001","3":"NA"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+</section>
+<section id="initial-observations" class="level2">
+<h2 class="anchored" data-anchor-id="initial-observations">Initial Observations</h2>
+<p>Data for most countries begins in the early to mid 1900s, this is with the exception of Afghanistan. With this, the United States of America is the first country in the list above to reach over 50% internet Usage. Both the high and middle income countries reach 50% within 11 years of each other and this is all within 2000s. No country on the list above reached 50% until the 2000s. With these initial observations we can determine what data how and what data we can look at. The data starts in the 1990s, because of this we will focus analysis on years starting in 1990 to the present.</p>
+</section>
+<section id="table-of-internet-usage-across-years" class="level2">
+<h2 class="anchored" data-anchor-id="table-of-internet-usage-across-years">Table of Internet Usage Across Years</h2>
+<div class="cell">
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["Country Name"],"name":[1],"type":["chr"],"align":["left"]},{"label":["1990"],"name":[2],"type":["chr"],"align":["left"]},{"label":["1991"],"name":[3],"type":["chr"],"align":["left"]},{"label":["1992"],"name":[4],"type":["chr"],"align":["left"]},{"label":["1993"],"name":[5],"type":["chr"],"align":["left"]},{"label":["1994"],"name":[6],"type":["chr"],"align":["left"]},{"label":["1995"],"name":[7],"type":["chr"],"align":["left"]},{"label":["1996"],"name":[8],"type":["chr"],"align":["left"]},{"label":["1997"],"name":[9],"type":["chr"],"align":["left"]},{"label":["1998"],"name":[10],"type":["chr"],"align":["left"]},{"label":["1999"],"name":[11],"type":["chr"],"align":["left"]},{"label":["2000"],"name":[12],"type":["chr"],"align":["left"]},{"label":["2001"],"name":[13],"type":["chr"],"align":["left"]},{"label":["2002"],"name":[14],"type":["chr"],"align":["left"]},{"label":["2003"],"name":[15],"type":["chr"],"align":["left"]},{"label":["2004"],"name":[16],"type":["chr"],"align":["left"]},{"label":["2005"],"name":[17],"type":["chr"],"align":["left"]},{"label":["2006"],"name":[18],"type":["chr"],"align":["left"]},{"label":["2007"],"name":[19],"type":["chr"],"align":["left"]},{"label":["2008"],"name":[20],"type":["chr"],"align":["left"]},{"label":["2009"],"name":[21],"type":["chr"],"align":["left"]},{"label":["2010"],"name":[22],"type":["chr"],"align":["left"]},{"label":["2011"],"name":[23],"type":["chr"],"align":["left"]},{"label":["2012"],"name":[24],"type":["chr"],"align":["left"]},{"label":["2013"],"name":[25],"type":["chr"],"align":["left"]},{"label":["2014"],"name":[26],"type":["chr"],"align":["left"]},{"label":["2015"],"name":[27],"type":["chr"],"align":["left"]},{"label":["2016"],"name":[28],"type":["chr"],"align":["left"]},{"label":["2017"],"name":[29],"type":["chr"],"align":["left"]},{"label":["2018"],"name":[30],"type":["chr"],"align":["left"]},{"label":["2019"],"name":[31],"type":["chr"],"align":["left"]},{"label":["2020"],"name":[32],"type":["chr"],"align":["left"]},{"label":["2021"],"name":[33],"type":["chr"],"align":["left"]},{"label":["2022"],"name":[34],"type":["chr"],"align":["left"]},{"label":["2023"],"name":[35],"type":["chr"],"align":["left"]},{"label":["2024"],"name":[36],"type":["chr"],"align":["left"]},{"label":["2025"],"name":[37],"type":["chr"],"align":["left"]}],"data":[{"1":"United States","2":"0.785000000","3":"1.160000000","4":"1.720000000","5":"2.270000000","6":"4.860000000","7":"9.240000000","8":"16.400000000","9":"21.600000000","10":"30.100000000","11":"35.800000000","12":"43.079162638","13":"49.080831590","14":"58.785403884","15":"61.697117124","16":"64.758256476","17":"67.968101500","18":"68.931198120","19":"75.000000000","20":"74.000000000","21":"71.000000000","22":"71.690000000","23":"69.729460762","24":"74.700000000","25":"71.400000000","26":"73.000000000","27":"74.554202446","28":"85.544421289","29":"87.274889169","30":"88.498903165","31":"89.430284858","32":"90.344703670","33":"91.268402100","34":"92.728500370","35":"93.525596620","36":"94.693801880","37":"NA"},{"1":"Ireland","2":"0.000000000","3":"0.056800000","4":"0.170000000","5":"0.281000000","6":"0.558000000","7":"1.110000000","8":"2.200000000","9":"4.090000000","10":"8.100000000","11":"10.900000000","12":"17.850467241","13":"23.138812190","14":"25.850000000","15":"34.310000000","16":"36.990000000","17":"41.610000000","18":"54.820000000","19":"61.158324551","20":"65.340000000","21":"67.380000000","22":"69.850000000","23":"74.889972967","24":"76.919992540","25":"78.247700000","26":"83.491722335","27":"83.494791667","28":"83.500000000","29":"84.114007062","30":"87.000140115","31":"87.000055243","32":"91.999890970","33":"93.506103520","34":"95.036903380","35":"96.866096500","36":"97.187698360","37":"NA"},{"1":"Saudi Arabia","2":"0.000000000","3":"NA","4":"NA","5":"NA","6":"NA","7":"0.011000000","8":"0.026700000","9":"0.052100000","10":"0.101000000","11":"0.494000000","12":"2.210691809","13":"4.681053166","14":"6.384705020","15":"8.001582891","16":"10.234532997","17":"12.705035988","18":"19.459554351","19":"30.000000000","20":"36.000000000","21":"38.000000000","22":"41.000000000","23":"47.500000000","24":"54.000000000","25":"60.500000000","26":"64.713657369","27":"69.616235801","28":"74.879274689","29":"94.175599611","30":"93.310001848","31":"95.724735595","32":"97.862332500","33":"100.000000000","34":"100.000000000","35":"100.000000000","36":"100.000000000","37":"NA"},{"1":"Kazakhstan","2":"0.000000000","3":"NA","4":"NA","5":"NA","6":"0.000521000","7":"0.011300000","8":"0.031800000","9":"0.064600000","10":"0.131000000","11":"0.464000000","12":"0.668594403","13":"1.006124211","14":"1.674770995","15":"2.000414753","16":"2.650394657","17":"2.961699963","18":"3.268399954","19":"4.020000000","20":"11.000000000","21":"18.200000000","22":"31.600000000","23":"50.600000000","24":"61.906627465","25":"63.304224430","26":"66.000000000","27":"70.829933596","28":"74.587726474","29":"76.426748233","30":"78.903919058","31":"81.877620475","32":"85.942598980","33":"90.923950700","34":"92.296852660","35":"92.878460960","36":"93.391672540","37":"NA"},{"1":"Ghana","2":"0.000000000","3":"NA","4":"NA","5":"NA","6":"NA","7":"0.000348000","8":"0.005650000","9":"0.027500000","10":"0.032200000","11":"0.105000000","12":"0.153615298","13":"0.200008060","14":"0.830284034","15":"1.193057911","16":"1.716797704","17":"1.831197461","18":"2.723175973","19":"3.850000000","20":"4.270000000","21":"5.440000000","22":"7.800000000","23":"9.000000000","24":"10.600000000","25":"15.000000000","26":"19.000000000","27":"23.000000000","28":"28.000000000","29":"37.884201050","30":"43.000000000","31":"22.073200000","32":"62.517601010","33":"68.600000000","34":"69.913299560","35":"70.674301150","36":"72.175697330","37":"NA"},{"1":"Brazil","2":"0.000000000","3":"0.003290000","4":"0.012900000","5":"0.025500000","6":"0.037700000","7":"0.105000000","8":"0.451000000","9":"0.786000000","10":"1.480000000","11":"2.040000000","12":"2.870685159","13":"4.528494869","14":"9.149425086","15":"13.207586104","16":"19.073672274","17":"21.022747249","18":"28.178400040","19":"30.879999160","20":"33.830000000","21":"39.220000000","22":"40.650000000","23":"45.690000000","24":"48.560000000","25":"51.040000000","26":"54.551001880","27":"58.327951734","28":"60.872540068","29":"67.471284524","30":"70.434282540","31":"73.912439913","32":"81.342693530","33":"80.689893140","34":"80.527750940","35":"84.150602380","36":"84.463472270","37":"NA"},{"1":"Afghanistan","2":"0.000000000","3":"NA","4":"NA","5":"NA","6":"NA","7":"NA","8":"NA","9":"NA","10":"NA","11":"NA","12":"NA","13":"0.004722568","14":"0.004561395","15":"0.087891253","16":"0.105809030","17":"1.224148084","18":"2.107123645","19":"1.899999976","20":"1.840000000","21":"3.550000000","22":"4.000000000","23":"5.000000000","24":"5.454500198","25":"5.900000095","26":"7.000000000","27":"8.260000229","28":"11.000000000","29":"13.500000000","30":"16.799999240","31":"17.600000380","32":"17.048500060","33":"16.514299390","34":"15.866299630","35":"15.928400040","36":"16.094999310","37":"NA"},{"1":"Yemen, Rep.","2":"0.000000000","3":"NA","4":"NA","5":"NA","6":"NA","7":"NA","8":"0.000621000","9":"0.015000000","10":"0.023300000","11":"0.056600000","12":"0.082500387","13":"0.090802459","14":"0.518796032","15":"0.604734100","16":"0.881222989","17":"1.048599958","18":"1.247824049","19":"5.010000000","20":"6.890000000","21":"9.960000000","22":"12.350000000","23":"14.904999730","24":"17.446500780","25":"20.000000000","26":"22.549999240","27":"24.085399630","28":"24.579200740","29":"NA","30":"NA","31":"17.490999220","32":"NA","33":"NA","34":"NA","35":"NA","36":"NA","37":"NA"},{"1":"Sudan","2":"0.000000000","3":"NA","4":"NA","5":"NA","6":"0.000000000","7":"0.000000000","8":"0.000000000","9":"0.001230000","10":"0.004810000","11":"0.008790000","12":"0.025785032","13":"0.140185224","14":"0.439477639","15":"0.538471703","16":"0.791561615","17":"NA","18":"NA","19":"8.660000000","20":"NA","21":"NA","22":"NA","23":"NA","24":"NA","25":"NA","26":"NA","27":"12.000000000","28":"14.099999945","29":"18.600000380","30":"NA","31":"NA","32":"NA","33":"NA","34":"NA","35":"NA","36":"NA","37":"NA"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p>Using this table we can examine how the internet usage has changed over the years. This gives a view if there are any discrepancies in the data that we can examine before getting into graphing.</p>
+<p>Plot making function:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>make_plot <span class="ot">&lt;-</span> <span class="cf">function</span>(country, indicator, threashold_year, title) {</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  plot <span class="ot">&lt;-</span> country <span class="sc">%&gt;%</span> </span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>({{ indicator }})) <span class="sc">%&gt;%</span> </span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> Year, <span class="at">y =</span> {{ indicator }})) <span class="sc">+</span> </span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_point</span>() <span class="sc">+</span> </span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_line</span>() <span class="sc">+</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> threashold_year, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> <span class="st">"red"</span>) <span class="sc">+</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">1990</span>, <span class="dv">2025</span>, <span class="at">by =</span> <span class="dv">5</span>)) <span class="sc">+</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>      <span class="at">title =</span> title,</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>      <span class="at">subtitle =</span> <span class="st">"1990-2025"</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">+</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme</span>(<span class="at">axis.text.x =</span> <span class="fu">element_text</span>(<span class="at">angle =</span> <span class="dv">45</span>, <span class="at">vjust=</span><span class="fl">0.5</span>, <span class="at">size =</span> <span class="dv">5</span>),</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>        <span class="at">axis.text.y =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">5</span>),</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>        <span class="at">axis.title.y =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">7</span>),</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>        <span class="at">axis.title.x =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">7</span>),</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>        <span class="at">plot.subtitle =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">6</span>),</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>        <span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">9</span>))</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">return</span>(plot)</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+</section>
+<section id="analysis" class="level1">
+<h1>Analysis</h1>
+<p><em>Disclaimer: In analysis, The year where a country hit 50% or more internet usage will be referred to as “the mark” for simplicity.</em></p>
+<p>We will take a look at each indicator for a country all together in one graph.</p>
+<section id="usa" class="level2">
+<h2 class="anchored" data-anchor-id="usa">USA</h2>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Final-Report-_files/figure-html/unnamed-chunk-73-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Looking at this model, GDP per capita was steadily rising before and after the United States passed the 50% internet usage. The unemployment rate fluctuated throughout the years, noting a sharp increase in the years before the 50% mark, dropping there after before spiking again. Armed forces personnel has steadily dropped before the 50% mark and there after. Homicides have trended downwards before the mark.</p>
+</section>
+<section id="ireland" class="level2">
+<h2 class="anchored" data-anchor-id="ireland">Ireland</h2>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Final-Report-_files/figure-html/unnamed-chunk-74-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Looking at the graphs above for Ireland, GDP per capital rose steadily, after the 50% mark there was a small dip then a continuation in steady rise. Before the 50% mark unemployment dropped significantly, then experienced a strong spike after the mark before dropping again. Percent Armed forces has shown a steady decline before and after the 50% mark. Homicides has been rapidly showing growth and decline it is showing no trend.</p>
+</section>
+<section id="saudi-arabia" class="level2">
+<h2 class="anchored" data-anchor-id="saudi-arabia">Saudi Arabia</h2>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Final-Report-_files/figure-html/unnamed-chunk-75-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>For Saudi Arabia, GDP per capita showed significant decline. It decreased for a while then right before the 50% mark showed increase. Unemployment showed steady rates before having a sharp increase then decrease after the 50% mark. Percent of armed forces fell steadily before and after the 50% mark. Homicides was high but then showed a fall before the 50% mark with a continued decline after. Although Saudi Arabia has gaps in its data. Electricity showed steady increase.</p>
+</section>
+<section id="higher-income-country-analysis." class="level2">
+<h2 class="anchored" data-anchor-id="higher-income-country-analysis.">Higher Income Country Analysis.</h2>
+<p>The only consistent factor is that this is a constant drop in Armed Forces Personnel before the 50% mark. This could suggest that a decrease in conflict leads to an increase internet usage. Also GDP per capita showed increase after the 50% mark across the countries. This shows the how they are statistically positive across the three countries. Electricity access didn’t seem to have an effect, there was consistency across all three countries in this factor. Unemployment and homicides didn’t show a relationship that was too obvious or we took note of.</p>
+</section>
+<section id="brazil" class="level2">
+<h2 class="anchored" data-anchor-id="brazil">Brazil</h2>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Final-Report-_files/figure-html/unnamed-chunk-76-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>GDP increased steadily before the 50% mark and then took a small dip afterward before continuing it’s upward trend. Unemployment lowered before the mark showing an increase right after hitting that 50% mark. There was a huge spike in armed forces personnel in the late 1990s, but it steadily dropped off until it hit the mark and there after the 50% mark. Homicides showed an increase followed by a small decrease before the 50% mark and a little after. There isn’t any obvious relationship to the fluctuation and the 50% mark. Increased electricity appears to have an influence on the mark. The 50% mark was hit at the same time the access was almost at 100%. Looking at these plots, it appears that internet usage seems to increase more sharply as the armed forces starts to decrease.</p>
+</section>
+<section id="kazakhstan" class="level2">
+<h2 class="anchored" data-anchor-id="kazakhstan">Kazakhstan</h2>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Final-Report-_files/figure-html/unnamed-chunk-77-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>GDP per capita for Kazakhstan steadily rose over the past</p>
+</section>
+<section id="ghana" class="level2">
+<h2 class="anchored" data-anchor-id="ghana">Ghana</h2>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Final-Report-_files/figure-html/unnamed-chunk-78-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>GDP Per capita steadily increased throughout all years. Unemployment showed a downtrend though out the years. Percent armed forces showed a steady trend especially towards the 50% mark. Homicides showed no clear pattern to show any sort relationship. Access to electricity has been trending upwards pretty steadily. Ghana is the first country we are looking at displaced persons due to violence. There isn’t too much data but this indicator does show a decrease. We noticed also that in the Ghana data that there was a large downward spike in the year 2019. We removed that value replacing it with an NA so that we can better view the upward trend in the data.</p>
+</section>
+<section id="middle-income-countries-analysis" class="level2">
+<h2 class="anchored" data-anchor-id="middle-income-countries-analysis">Middle Income Countries Analysis</h2>
+<p>There is a steady rise across the three middle income countries of GDP per capita. This seems to support the rise in internet usage across the countries as well. The percent of people in armed forces decreasing is also consistent across all three middle income countries. This is also something shown within the higher income countries. Also a there is a trend across these middle income countries of increasing internet usage and electricity.</p>
+</section>
+<section id="sudan" class="level2">
+<h2 class="anchored" data-anchor-id="sudan">Sudan</h2>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Final-Report-_files/figure-html/unnamed-chunk-79-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Sudan looks a little different, they are country we are looking at that never reached that 50% internet usage benchmark. GDP per capita is at a rapid decline after an increase that ended in 2007. There was not enough data on the unemployment rate. Armed forces showed lots of increases and decreases with a large incline and decline later. Electricity access did show a steady increase but was lower compared to the other countries we have worked with. Persons Displaced due to violence showed a large increase recently. The increase in internet and the increase in electricity seem to show a close following of each others trends.</p>
+</section>
+<section id="yemen" class="level2">
+<h2 class="anchored" data-anchor-id="yemen">Yemen</h2>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Final-Report-_files/figure-html/unnamed-chunk-80-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>For Yemen GDP per capita shows how it has recently been declining. The percent of armed forces has shown steady decline with a few larger dips. Homicides has shown a trend of increasing. Like with Sudan electricity access is increasing but is still under the other countries we have looked at, countries that have met the 50% mark. Displaced persons due to violence has a large spike but is declining. This is the first country we have seen where internet usage is falling.</p>
+</section>
+<section id="afghanistan" class="level2">
+<h2 class="anchored" data-anchor-id="afghanistan">Afghanistan</h2>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Final-Report-_files/figure-html/unnamed-chunk-81-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>For Afghanistan GDP per Capita is decreasing. The percent of Armed forces had a strong increase followed by a strong decrease. The more recent data shows though that is in declining. Homicides has shown a decline. There seems to be a close relation in the trends of access to electricity and Internet usage. Displaced persons due to violence didn’t have a lot of data in the most recent years but declined in the last year there was data available.</p>
+</section>
+<section id="low-income-countries-analysis" class="level2">
+<h2 class="anchored" data-anchor-id="low-income-countries-analysis">Low Income Countries Analysis</h2>
+<p>None of the low income countries got over about 1/4 population usage. Within the low income countries, all three showed decreasing levels of GDP per capita, and displaced persons due to violence. They also, all three, had a varying percentage of people in the armed forces. Though this we can suggest that instability has a strong affect on internet usage. Also across all of the lower income countries there was never enough data to create an effective model.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["country"],"name":[1],"type":["chr"],"align":["left"]},{"label":["Year"],"name":[2],"type":["dbl"],"align":["right"]},{"label":["internet"],"name":[3],"type":["dbl"],"align":["right"]},{"label":["change"],"name":[4],"type":["dbl"],"align":["right"]}],"data":[{"1":"Ghana","2":"2019","3":"22.07320","4":"-20.92680"},{"1":"Ghana","2":"2020","3":"62.51760","4":"40.44440"},{"1":"Ireland","2":"2006","3":"54.82000","4":"13.21000"},{"1":"Kazakhstan","2":"2010","3":"31.60000","4":"13.40000"},{"1":"Kazakhstan","2":"2011","3":"50.60000","4":"19.00000"},{"1":"Kazakhstan","2":"2012","3":"61.90663","4":"11.30663"},{"1":"Saudi Arabia","2":"2007","3":"30.00000","4":"10.54045"},{"1":"Saudi Arabia","2":"2017","3":"94.17560","4":"19.29632"},{"1":"United States","2":"2016","3":"85.54442","4":"10.99022"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Final-Report-_files/figure-html/unnamed-chunk-86-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["country"],"name":[1],"type":["chr"],"align":["left"]},{"label":["avg_deviation"],"name":[2],"type":["dbl"],"align":["right"]},{"label":["avg_distance"],"name":[3],"type":["dbl"],"align":["right"]},{"label":["first_year"],"name":[4],"type":["dbl"],"align":["right"]},{"label":["years"],"name":[5],"type":["int"],"align":["right"]}],"data":[{"1":"United States","2":"35.187669","3":"35.187669","4":"1996","5":"22"},{"1":"Afghanistan","2":"-27.982868","3":"27.982868","4":"2001","5":"17"},{"1":"Ireland","2":"23.467340","3":"23.484564","4":"1996","5":"22"},{"1":"Ghana","2":"-18.150074","3":"18.150074","4":"1996","5":"22"},{"1":"Yemen, Rep.","2":"-16.651780","3":"16.651780","4":"1996","5":"21"},{"1":"Sudan","2":"-15.525620","3":"15.525620","4":"1996","5":"13"},{"1":"Kazakhstan","2":"-1.298512","3":"12.933488","4":"1996","5":"22"},{"1":"Saudi Arabia","2":"4.671428","3":"9.383950","4":"1996","5":"22"},{"1":"Brazil","2":"2.814385","3":"5.090969","4":"1996","5":"22"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p>Looking at these charts, the United States had the largest positive average deviation from the yearly norm. Ireland was the only other country to stay completely above the yearly norm. While Brazil stayed a majority above it and pretty consistently close to the line. Saudi Arabia and Kazakhstan also ha deviations above the norm with Kazakhstan making a huge jump. Every other country didn’t make it above the yearly norm and Afghanistan has the largest negative average deviation. This is showing low income countries stayed consistently below the average.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["country"],"name":[1],"type":["chr"],"align":["left"]},{"label":["Year"],"name":[2],"type":["dbl"],"align":["right"]},{"label":["internet"],"name":[3],"type":["dbl"],"align":["right"]},{"label":["norm"],"name":[4],"type":["dbl"],"align":["right"]},{"label":["deviation"],"name":[5],"type":["dbl"],"align":["right"]},{"label":[".std.resid"],"name":[6],"type":["dbl"],"align":["right"]}],"data":[{"1":"United States","2":"2002","3":"58.78540","4":"11.51527","5":"47.27013","6":"2.107593"},{"1":"United States","2":"2003","3":"61.69712","4":"13.51565","5":"48.18147","6":"2.148226"},{"1":"United States","2":"2004","3":"64.75826","4":"15.24469","5":"49.51356","6":"2.207619"},{"1":"United States","2":"2005","3":"67.96810","4":"18.79644","5":"49.17166","6":"2.209706"},{"1":"United States","2":"2006","3":"68.93120","4":"22.59196","5":"46.33924","6":"2.082421"},{"1":"United States","2":"2007","3":"75.00000","4":"24.49759","5":"50.50241","6":"2.251707"},{"1":"United States","2":"2008","3":"74.00000","4":"29.14625","5":"44.85375","6":"2.015665"},{"1":"Afghanistan","2":"2017","3":"13.50000","4":"59.93084","5":"-46.43084","6":"-2.086537"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Final-Report-_files/figure-html/unnamed-chunk-88-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The graph shows specific country years and their deviations from the yearly norm. From this we can see that the united states showed large deviations between 2002 - 2008. All of these points between 2002 - 2008 were all +2 standard deviations from the norm. Another point to look at was Afghanistan in 2017, they plotted a -2 standard deviations from the yearly norm which was the largest compared negative deviation.</p>
+<p>It is important to point out that Ghana also experienced a large downward spike in 2019, then shot right back up again. We decided to replace this because it didn’t make any sense so for our trend analysis we turned it into an NA value.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["country"],"name":[1],"type":["chr"],"align":["left"]},{"label":["share_years_below"],"name":[2],"type":["dbl"],"align":["right"]},{"label":["worst_gap"],"name":[3],"type":["dbl"],"align":["right"]},{"label":["worst_year"],"name":[4],"type":["dbl"],"align":["right"]},{"label":["latest_year"],"name":[5],"type":["dbl"],"align":["right"]},{"label":["latest_gap"],"name":[6],"type":["dbl"],"align":["right"]},{"label":["recovered"],"name":[7],"type":["dbl"],"align":["right"]}],"data":[{"1":"Afghanistan","2":"1.0000000","3":"-46.43084","4":"2017","5":"2017","6":"-46.43084","7":"0.00000000"},{"1":"Sudan","2":"1.0000000","3":"-41.33084","4":"2017","5":"2017","6":"-41.33084","7":"0.00000000"},{"1":"Yemen, Rep.","2":"1.0000000","3":"-26.25195","4":"2012","5":"2016","6":"-26.20560","7":"0.04635667"},{"1":"Ghana","2":"1.0000000","3":"-33.09845","4":"2012","5":"2017","6":"-22.04664","7":"11.05181242"},{"1":"Kazakhstan","2":"0.6818182","3":"-20.47759","4":"2007","5":"2017","6":"16.49591","7":"36.97349850"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Final-Report-_files/figure-html/unnamed-chunk-90-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The graph above shows Countries that spent most of the years, below the yearly norm from 1996 - 2017. This graph shows Afghanistan, Sudan, Yemen, Ghana, and Kazakhstan, which all remained below the yearly norm. A big deviation from the rest of the data is Kazakhstan, it initially fell below the yearly average but eventually surpassed it, shooting upwards. Also looking at this data you can see how Sudan cuts short because there was very limited data on the country. When looking at these countries the differences between them economically and the countries infrastructure compared to the countries who stayed above the norm, may be a reason in explaining these negative trends.</p>
+</section>
+</section>
+<section id="conclusion" class="level1">
+<h1>Conclusion</h1>
+<p>A country’s adaptation of internet usage appears to be directly tied to a country’s overall stability. Countries with less than 50% internet adaptation had unstable and decreasing GDP Per Capita, as well as percentage of population in the armed forces. Also, countries with less access to electricity had less percentages of people using the internet. These countries also had displaced persons due to violence. There is no one specific indicator for instability, but all of those factors combined are defiantly symptoms. Countries that crossed the 50% internet usage threshold had increasing GDP Per Capita’s, decreasing people in the armed forces, and near 100% electricity access, suggesting stability in that country. This can be clearly seen in the middle income country of Brazil, where the 50% mark is passed almost right as the electricity access indicator nears 100%. While the plots and models suggest general instability as a driving factor for internet usage, there are some limitations to these results. For starters, time series data tends to have lots of variation and instability, and no transformations were done to this data in an attempt to correct that. Also, several countries, especially the low income ones had lots of missing data. This was dropped in order to conduct analysis, and missing points were skipped over in the line plots in order to preserve a pattern. Lastly, some results could be coincidental. For example, Unemployment and/or homicide was statistically significant in several of the country’s models, however it is unlikely that one has a direct effect on the other. It is more plausible that there is another factor or backdoor path that is affecting them both, like political or regional instability. Overall, more analysis will need to be done to confirm an exact causal relationship between indicators and internet usage, however our preliminary results do support that a country’s overall stability contributes to a country’s internet adaptation.</p>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

@@ -1,0 +1,945 @@
+---
+title: "Final Project"
+author: "Caroline Katko, Chandler Worth, Forever Tungate"
+format: html
+df-print: paged 
+---
+
+# Final Project: Global Internet Usage
+
+```{r}
+#| echo: false
+#| warning: false
+library(tidyverse)
+library(patchwork)
+library(tidyverse)
+library(broom)
+library(ggrepel)
+
+all_data <- read_csv("data/raw/all_countries.csv")
+```
+
+## Internet Usage
+
+What is the change in internet usage over countries? What are the trends? What is the data saying or missing? Does GDP predict Internet Usage? In the report below we are hoping to answer some of these questions using data from the World Bank Group's Open Data.
+
+The World Bank Data gives information on various data of a country, for examples economic, and different demographic indicators. When combing through the data one of the main things we found was the "Individuals using the Internet (% of population.)" This is a variable that shows the percentage of a countries population that uses the internet. We thought this would be interesting to explore more because this data set also gives us GDP per captia, and unemployment rates, which we can utilize to see if there is a correlation between factors.
+
+For our project we wanted to look at factors that influence internet usage across countries. Specifically we are wanting to look at economic and social factors, such as GDP per capita, unemployment rates, and how those may possibly affect levels of internet usage. We can define a country as having a high level of internet usage if that country has more than 50% of the population able to utilize internet. Countries with less that that 50% of the population internet usage will be defined as low. If a country does have a more than 50% internet usage per the population size we can mark these countries as a 1, and those countries who are less than 50% we can mark with a 0. From there we can use this to identify potential correlation between internet usage and other variables .
+
+First we want to take each country and find the first year they have collected data on internet usage and also when it switches from a 0 to 1, meaning it is above 50%.
+
+Here we can make a table showing each country and it's first year of internet data, and the year it changes to over 50% in data.
+
+```{r}
+#| echo: false
+#| warning: false
+countries <- c("USA", "Ireland", "Saudi Arabia", "Brazil", "Kazahksan", "Ghana", "Sudan", "Yemen", "Afghanistan")
+first_year_data <- c(1990, 1990, 1995, 1990, 1994, 1995, NA, 1996, 2001)
+first_year_over_half <- c(2002, 2006, 2012, 2013, 2011, 2020, NA, NA, NA)
+starting_years <- data.frame( # Source: Dr. LeVan's book
+  countries = countries,
+  first_year_with_internet_data = first_year_data,
+  first_year_over_50_percent = first_year_over_half
+)
+
+starting_years
+```
+
+## Initial Observations
+
+Data for most countries begins in the early to mid 1900s, this is with the exception of Afghanistan. With this, the United States of America is the first country in the list above to reach over 50% internet Usage. Both the high and middle income countries reach 50% within 11 years of each other and this is all within 2000s. No country on the list above reached 50% until the 2000s. With these initial observations we can determine what data how and what data we can look at. The data starts in the 1990s, because of this we will focus analysis on years starting in 1990 to the present.
+
+```{r}
+#| echo: false
+#| warning: false
+# Year is also a Character so we will fix that here
+all_data <- all_data %>% 
+  filter(Year >= 1990) %>% 
+  mutate(Year = as.numeric(Year))
+```
+
+## Table of Internet Usage Across Years
+
+```{r}
+#| echo: false
+#| warning: false
+Internet <- all_data |>
+  select(`Country Name`, Year, `Individuals using the Internet (% of population)`)
+
+Internet <- Internet |> 
+  mutate(`Individuals using the Internet (% of population)` = format(`Individuals using the Internet (% of population)`, scientific = FALSE))
+
+Internet <- Internet |> 
+  pivot_wider(
+    id_cols = `Country Name`, 
+    names_from = Year, 
+    values_from = `Individuals using the Internet (% of population)`
+  )
+
+Internet
+```
+
+Using this table we can examine how the internet usage has changed over the years. This gives a view if there are any discrepancies in the data that we can examine before getting into graphing.
+
+```{r}
+#| echo: false
+#| warning: false
+okabe_ito <- unname(palette.colors(palette = "Okabe-Ito")[2:8])
+```
+
+```{r}
+#| echo: false
+#| warning: false
+usa <- all_data %>% 
+  filter(`Country Name` == "United States")
+
+```
+
+Plot making function:
+```{r}
+make_plot <- function(country, indicator, threashold_year, title) {
+  plot <- country %>% 
+    filter(!is.na({{ indicator }})) %>% 
+    ggplot(aes(x = Year, y = {{ indicator }})) + 
+    geom_point() + 
+    geom_line() +
+    geom_vline(xintercept = threashold_year, linetype = "dashed", color = "red") +
+    scale_x_continuous(breaks = seq(1990, 2025, by = 5)) +
+    labs(
+      title = title,
+      subtitle = "1990-2025"
+    ) +
+    theme_minimal() +
+    theme(axis.text.x = element_text(angle = 45, vjust=0.5, size = 5),
+        axis.text.y = element_text(size = 5),
+        axis.title.y = element_text(size = 7),
+        axis.title.x = element_text(size = 7),
+        plot.subtitle = element_text(size = 6),
+        plot.title = element_text(size = 9))
+  return(plot)
+}
+```
+
+
+```{r}
+#| echo: false
+#| warning: false
+# GDP Per Capita: USA
+
+us_gdp_pc_plot <- make_plot(usa, `GDP per capita (constant 2015 US$)`, 2002, "GDP Per Capita in the US")
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# Unemployment: USA
+
+us_unemp_plot <- make_plot(usa, `Unemployment, total (% of total labor force) (national estimate)`, 2002, "Unemployment in the US")
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# Armed Forces Personnel: USA
+
+us_armed_forces_plot <- make_plot(usa, `Armed forces personnel (% of total labor force)`, 2002, "Percent of Armed Forces Personel in the US")
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# Access to Electricity: USA
+us_electricity_plot <- make_plot(usa, `Access to electricity (% of population)`, 2002, "Percent of Population with Access to Electricity in the US")
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# Homicides: USA
+
+us_homicide_plot <- make_plot(usa, `Intentional homicides (per 100,000 people)`, 2002, "Homicides per 100,000 people in the US")
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# Internet Usage: USA
+
+us_internet_plot <-  make_plot(usa, `Individuals using the Internet (% of population)`, 2002, "Percent of Individuals using the Internet in the US")
+```
+
+```{r}
+#| echo: false
+#| warning: false
+ireland <- all_data %>% 
+  filter(`Country Name` == "Ireland")
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# GDP Per Capita: Ireland
+
+ireland_gdp_pc_plot <- make_plot(ireland, `GDP per capita (constant 2015 US$)`, 2006, "GDP Per Capita in Ireland")
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# Unemployment: Ireland
+
+ireland_unemp_plot <- make_plot(ireland, `Unemployment, total (% of total labor force) (national estimate)`, 2006, "Unemployment in Ireland")
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# Armed Forces Personnel: Ireland
+
+ireland_armed_forces_plot <- make_plot(ireland, `Armed forces personnel (% of total labor force)`, 2006, "Percent of Armed Forces Personel in Ireland")
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# Access to Electricity: Ireland
+
+ireland_electricity_plot <-  make_plot(ireland, `Access to electricity (% of population)`, 2006, "Percent of Population with Access to Electricity in Ireland")
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# Homicides: Ireland
+
+ireland_homicide_plot <- make_plot(ireland, `Intentional homicides (per 100,000 people)`, 2006, "Homicides per 100,000 people in Ireland")
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# Internet Usage: Ireland
+
+ireland_internet_plot <- make_plot(ireland, `Individuals using the Internet (% of population)`, 2006, "Percent of Individuals using the Internet in Ireland")
+```
+
+```{r}
+#| echo: false
+#| warning: false
+saudi_arabia <- all_data %>% 
+  filter(`Country Name` == "Saudi Arabia")
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# GDP per Capita: Saudi Arabia
+
+saudi_arabia_gdp_pc_plot <- make_plot(saudi_arabia, `GDP per capita (constant 2015 US$)`, 2012, "GDP Per Capita in Saudi Arabia")
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# Unemployment: Saudi Arabia
+
+saudi_arabia_unemp_plot <- make_plot(saudi_arabia, `Unemployment, total (% of total labor force) (national estimate)`, 2012, "Unemployment in Saudi Arabia")
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# Armed Forces Personnel: Saudi Arabia
+
+saudi_arabia_armed_forces_plot <- make_plot(saudi_arabia, `Armed forces personnel (% of total labor force)`, 2012, "Percent of Armed Forces Personel in Saudi Arabia")
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# Access to Electricity: Saudi Arabia
+
+saudi_arabia_electricity_plot <- make_plot(saudi_arabia, `Access to electricity (% of population)`, 2012, "Percent of Population with Access to Electricity in Saudi Arabia")
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# Homicides: Saudi Arabia
+
+saudi_arabia_homicide_plot <- make_plot(saudi_arabia, `Intentional homicides (per 100,000 people)`, 2012, "Homicides per 100,000 people in Saudi Arabia")
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# Internet Usage: Saudi Arabia
+
+saudi_arabia_internet_plot <- make_plot(saudi_arabia, `Individuals using the Internet (% of population)`, 2012, "Percent of Individuals using the Internet in Saudi Arabia")
+```
+
+```{r}
+#| echo: false
+#| warning: false
+brazil <-  all_data %>% 
+  filter(`Country Name` == "Brazil")
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# GDP Per Capita: Brazil
+
+brazil_gdp_pc_plot <- make_plot(brazil, `GDP per capita (constant 2015 US$)`, 2013, "GDP Per Capita in Brazil")
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# Unemployment: Brazil
+
+brazil_unemp_plot <- make_plot(brazil, `Unemployment, total (% of total labor force) (national estimate)`, 2013, "Unemployment in Brazil")
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# Armed Forces Personnel
+
+brazil_armed_forces_plot <- make_plot(brazil, `Armed forces personnel (% of total labor force)`, 2013, "Percent of Armed Forces Personel in Brazil")
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# Access to Electricity
+
+brazil_electricity_plot <- make_plot(brazil, `Access to electricity (% of population)`, 2013, "Percent of Population with Access to Electricity in Brazil")
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# Homicides: Brazil
+
+brazil_homicide_plot <- make_plot(brazil, `Intentional homicides (per 100,000 people)`, 2013, "Homicides per 100,000 people in Brazil")
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# Internet Usage: Brazil
+
+brazil_internet_plot <- make_plot(brazil, `Individuals using the Internet (% of population)`, 2013, "Percent of Individuals using the Internet in Brazil")
+```
+
+```{r}
+#| echo: false
+#| warning: false
+kazakhstan <- all_data %>% 
+  filter(`Country Name` == "Kazakhstan")
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# GDP Per Capita: Kazakstan
+
+kazakhstan_gdp_pc_plot <- make_plot(kazakhstan, `GDP per capita (constant 2015 US$)`, 2011, "GDP Per Capita in Kazakhstan")
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# Unemployment: Kazakhstan
+kazakhstan_unemp_plot <- make_plot(kazakhstan, `Unemployment, total (% of total labor force) (national estimate)`, 2002,"Unemployment in Kazakhstan" )
+
+
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# Armed Forces: Kazakhstan
+kazakhstan_armed_forces_plot <- make_plot(kazakhstan, `Armed forces personnel (% of total labor force)`, 2002, "Percent of Armed Forces Personel in Kazakhstan")
+
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# Electricity: Kazakhstan
+kazakhstan_electricity_plot <- make_plot(kazakhstan, `Access to electricity (% of population)`, 2002, "Percent of Population with Access to Electricity in Kazakhstan")
+
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# Homicides: Kazakhstan
+kazakhstan_homicide_plot <- make_plot(kazakhstan,`Intentional homicides (per 100,000 people)`, 2002,  "Homicides per 100,000 people in Kazakhstan")
+  
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# Internet Usage: Kazakhstan
+kazakhstan_internet_plot <- make_plot(kazakhstan, `Individuals using the Internet (% of population)`, 2002, "Percent of Individuals Using the Internet in Kazakhstan")
+
+```
+
+```{r}
+#| echo: false
+#| warning: false
+ghana <- all_data %>% 
+  filter(`Country Name` == "Ghana")
+
+ghana <- ghana |> 
+  mutate(`Individuals using the Internet (% of population)` = if_else(Year == 2019, NA, `Individuals using the Internet (% of population)`))
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# GDP per Capita: Ghana
+
+ghana_gdp_pc_plot <- make_plot(ghana, `GDP per capita (constant 2015 US$)`, 2020, "GDP Per Capita in Ghana")
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# Unemployment: Ghana
+ghana_unemp_plot <- make_plot(ghana, `Unemployment, total (% of total labor force) (national estimate)`, 2020, "Unemployment in Ghana")
+
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# Armed Forces: Ghana
+ghana_armed_forces_plot <- make_plot(ghana, `Armed forces personnel (% of total labor force)`, 2020, "Percent of Armed Forces Personel in Ghana")
+
+
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# Electricity: Ghana
+ghana_electricity_plot <- make_plot(ghana, `Access to electricity (% of population)`, 2020, "Percent of Population with Access to Electricity in Ghana")
+
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# Homicides: Ghana
+ghana_homicide_plot <- make_plot(ghana, `Intentional homicides (per 100,000 people)`, 2020, "Homicides per 100,000 people in Ghana")
+
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# Displaced Persons Plot: Ghana
+ghana_displaced_persons_plot <- make_plot(ghana, `Internally displaced persons, new displacement associated with conflict and violence (number of cases)`, 2020, "Persons Displaced Due to Violence in Ghana")
+
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# Interenet Usage: Ghana
+ghana_internet_plot <- make_plot(ghana, `Individuals using the Internet (% of population)`, 2020, "Percent of Individuals using the Internet in Ghana")
+```
+
+```{r}
+#| echo: false
+#| warning: false
+sudan <- all_data %>% 
+  filter(`Country Name` == "Sudan")
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# GDP Per Capita: Sudan
+
+sudan_gdp_pc_plot <- make_plot(sudan, `GDP per capita (constant 2015 US$)`, NA, "GDP Per Capita in Sudan")
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# Unemployment: Sudan
+sudan_unemp_plot <- make_plot(sudan, `Unemployment, total (% of total labor force) (national estimate)`, NA, "Unemployment in Sudan")
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# Armed Forces: Sudan
+sudan_armed_forces_plot <- make_plot(sudan, `Armed forces personnel (% of total labor force)`, NA, "Percent of Armed Forces Personel in Sudan")
+
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# Electricity: Sudan
+sudan_electricity_plot <- make_plot(sudan, `Access to electricity (% of population)`, NA, "Percent of Population with Access to Electricity in Sudan")
+
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# Displaced Persons: Sudan
+sudan_displaced_persons_plot <- make_plot(sudan, `Internally displaced persons, new displacement associated with conflict and violence (number of cases)`, NA, "Persons Displaced Due to Violence in Sudan")
+
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# Internet Usage: Sudan
+sudan_internet_plot <- make_plot(sudan, `Individuals using the Internet (% of population)`, NA, "Percent of Individuals using the Internet in Sudan")
+
+```
+
+```{r}
+#| echo: false
+#| warning: false
+yemen <- all_data %>% 
+  filter(`Country Name` == "Yemen, Rep.")
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# GDP per Capita: Yemen
+
+yemen_gdp_pc_plot <- make_plot(yemen, `GDP per capita (constant 2015 US$)`, NA, "GDP Per Capita in Yemen")
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# Unemployment: Yemen
+yemen_unemp_plot <- make_plot(yemen, `Unemployment, total (% of total labor force) (national estimate)`, NA, "Unemployment in Yemen")
+
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# Armed Forces: Yemen
+yemen_armed_forces_plot <- make_plot(yemen, `Armed forces personnel (% of total labor force)`, NA, "Percent of Armed Forces Personel in Yemen")
+
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# Electricity: Yemen
+yemen_electricity_plot <- make_plot(yemen, `Access to electricity (% of population)`, NA, "Percent of Population with Access to Electricity in Yemen")
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# Homicides: Yemen
+yemen_homicide_plot <- make_plot(yemen, `Intentional homicides (per 100,000 people)`, NA, "Homicides per 100,000 people in Yemen")
+
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# Displaced Persons: Yemen
+yemen_displaced_persons_plot <- make_plot(yemen,`Internally displaced persons, new displacement associated with conflict and violence (number of cases)`, NA, "Persons Displaced Due to Violence in Yemen" ) 
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# Internet Usage: Yemen
+yemen_internet_plot <- make_plot(yemen, `Individuals using the Internet (% of population)`, NA, "Percent of Individuals using the Internet in Yemen") 
+```
+
+```{r}
+#| echo: false
+#| warning: false
+afghanistan <- all_data %>% 
+  filter(`Country Name` == "Afghanistan")
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# GDP Per Capita: Afghanistan
+
+afghanistan_gdp_pc_plot <- make_plot(afghanistan, `GDP per capita (constant 2015 US$)`, NA, "GDP Per Capita in Afghanistan")
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# Unemployment: Afghanistan
+afghanistan_unemp_plot <- make_plot(afghanistan, `Unemployment, total (% of total labor force) (national estimate)`, NA, "Unemployment in Afghanistan")
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# Armed Forces Plot: Afghanistan
+afghanistan_armed_forces_plot <- make_plot(afghanistan, `Armed forces personnel (% of total labor force)`, NA, "Percent of Armed Forces Personel in Afghanistan")
+
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# Electricity: Afghanistan
+afghanistan_electricity_plot <- make_plot(afghanistan, `Access to electricity (% of population)`, NA, "Percent of Population with Access to Electricity in Afghanistan")
+
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# Homicides: Afghanistan
+afghanistan_homicide_plot <- make_plot(afghanistan, `Intentional homicides (per 100,000 people)`, NA, "Homicides per 100,000 people in Afghanistan")
+
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# Displaced Persons: Afghanistan
+afghanistan_displaced_persons_plot <- make_plot(afghanistan, `Internally displaced persons, new displacement associated with conflict and violence (number of cases)`, NA, "Persons Displaced Due to Violence in Afghanistan")
+
+```
+
+```{r}
+#| echo: false
+#| warning: false
+
+# Internet Usage: Afghanistan
+afghanistan_internet_plot <- make_plot(afghanistan, `Individuals using the Internet (% of population)`, NA, "Percent of Individuals Using the Internet in Afghanistan")
+```
+
+# Analysis
+
+*Disclaimer: In analysis, The year where a country hit 50% or more internet usage will be referred to as "the mark" for simplicity.*
+
+We will take a look at each indicator for a country all together in one graph.
+
+## USA
+
+```{r}
+#| echo: false
+#| warning: false
+us_gdp_pc_plot + us_unemp_plot + us_armed_forces_plot + us_homicide_plot + us_electricity_plot + us_internet_plot
+
+```
+
+Looking at this model, GDP per capita was steadily rising before and after the United States passed the 50% internet usage. The unemployment rate fluctuated throughout the years, noting a sharp increase in the years before the 50% mark, dropping there after before spiking again. Armed forces personnel has steadily dropped before the 50% mark and there after. Homicides have trended downwards before the mark.
+
+## Ireland
+
+```{r}
+#| echo: false
+#| warning: false
+ireland_gdp_pc_plot + ireland_unemp_plot + ireland_armed_forces_plot + ireland_homicide_plot + ireland_electricity_plot + ireland_internet_plot
+
+```
+
+Looking at the graphs above for Ireland, GDP per capital rose steadily, after the 50% mark there was a small dip then a continuation in steady rise. Before the 50% mark unemployment dropped significantly, then experienced a strong spike after the mark before dropping again. Percent Armed forces has shown a steady decline before and after the 50% mark. Homicides has been rapidly showing growth and decline it is showing no trend.
+
+## Saudi Arabia
+
+```{r}
+#| echo: false
+#| warning: false
+saudi_arabia_gdp_pc_plot + saudi_arabia_unemp_plot +saudi_arabia_armed_forces_plot + saudi_arabia_homicide_plot + saudi_arabia_electricity_plot + saudi_arabia_internet_plot
+
+```
+
+For Saudi Arabia, GDP per capita showed significant decline. It decreased for a while then right before the 50% mark showed increase. Unemployment showed steady rates before having a sharp increase then decrease after the 50% mark. Percent of armed forces fell steadily before and after the 50% mark. Homicides was high but then showed a fall before the 50% mark with a continued decline after. Although Saudi Arabia has gaps in its data. Electricity showed steady increase.
+
+## Higher Income Country Analysis.
+
+The only consistent factor is that this is a constant drop in Armed Forces Personnel before the 50% mark. This could suggest that a decrease in conflict leads to an increase internet usage. Also GDP per capita showed increase after the 50% mark across the countries. This shows the how they are statistically positive across the three countries. Electricity access didn't seem to have an effect, there was consistency across all three countries in this factor. Unemployment and homicides didn't show a relationship that was too obvious or we took note of.
+
+## Brazil
+
+```{r}
+#| echo: false
+#| warning: false
+brazil_gdp_pc_plot + brazil_unemp_plot + brazil_armed_forces_plot + brazil_homicide_plot + brazil_electricity_plot + brazil_internet_plot
+
+```
+
+GDP increased steadily before the 50% mark and then took a small dip afterward before continuing it's upward trend. Unemployment lowered before the mark showing an increase right after hitting that 50% mark. There was a huge spike in armed forces personnel in the late 1990s, but it steadily dropped off until it hit the mark and there after the 50% mark. Homicides showed an increase followed by a small decrease before the 50% mark and a little after. There isn't any obvious relationship to the fluctuation and the 50% mark. Increased electricity appears to have an influence on the mark. The 50% mark was hit at the same time the access was almost at 100%. Looking at these plots, it appears that internet usage seems to increase more sharply as the armed forces starts to decrease.
+
+## Kazakhstan
+
+```{r}
+#| echo: false
+#| warning: false
+kazakhstan_gdp_pc_plot + kazakhstan_unemp_plot + kazakhstan_armed_forces_plot + kazakhstan_homicide_plot + kazakhstan_electricity_plot + kazakhstan_internet_plot
+
+```
+
+GDP per capita for Kazakhstan steadily rose over the past
+
+## Ghana
+
+```{r}
+#| echo: false
+#| warning: false
+ghana_gdp_pc_plot + ghana_unemp_plot + ghana_armed_forces_plot + ghana_homicide_plot + ghana_electricity_plot + ghana_displaced_persons_plot + ghana_internet_plot
+
+```
+
+GDP Per capita steadily increased throughout all years. Unemployment showed a downtrend though out the years. Percent armed forces showed a steady trend especially towards the 50% mark. Homicides showed no clear pattern to show any sort relationship. Access to electricity has been trending upwards pretty steadily. Ghana is the first country we are looking at displaced persons due to violence. There isn't too much data but this indicator does show a decrease. We noticed also that in the Ghana data that there was a large downward spike in the year 2019. We removed that value replacing it with an NA so that we can better view the upward trend in the data.
+
+## Middle Income Countries Analysis
+
+There is a steady rise across the three middle income countries of GDP per capita. This seems to support the rise in internet usage across the countries as well. The percent of people in armed forces decreasing is also consistent across all three middle income countries. This is also something shown within the higher income countries. Also a there is a trend across these middle income countries of increasing internet usage and electricity.
+
+## Sudan
+
+```{r}
+#| echo: false
+#| warning: false
+sudan_gdp_pc_plot + sudan_armed_forces_plot + sudan_electricity_plot + sudan_displaced_persons_plot + sudan_internet_plot
+
+```
+
+Sudan looks a little different, they are country we are looking at that never reached that 50% internet usage benchmark. GDP per capita is at a rapid decline after an increase that ended in 2007. There was not enough data on the unemployment rate. Armed forces showed lots of increases and decreases with a large incline and decline later. Electricity access did show a steady increase but was lower compared to the other countries we have worked with. Persons Displaced due to violence showed a large increase recently. The increase in internet and the increase in electricity seem to show a close following of each others trends.
+
+## Yemen
+
+```{r}
+#| echo: false
+#| warning: false
+yemen_gdp_pc_plot + yemen_unemp_plot + yemen_armed_forces_plot + yemen_homicide_plot + yemen_electricity_plot + yemen_displaced_persons_plot + yemen_internet_plot
+
+```
+
+For Yemen GDP per capita shows how it has recently been declining. The percent of armed forces has shown steady decline with a few larger dips. Homicides has shown a trend of increasing. Like with Sudan electricity access is increasing but is still under the other countries we have looked at, countries that have met the 50% mark. Displaced persons due to violence has a large spike but is declining. This is the first country we have seen where internet usage is falling.
+
+## Afghanistan
+
+```{r}
+#| echo: false
+#| warning: false
+afghanistan_gdp_pc_plot + afghanistan_armed_forces_plot + afghanistan_homicide_plot + afghanistan_electricity_plot + afghanistan_displaced_persons_plot + afghanistan_internet_plot
+
+```
+
+For Afghanistan GDP per Capita is decreasing. The percent of Armed forces had a strong increase followed by a strong decrease. The more recent data shows though that is in declining. Homicides has shown a decline. There seems to be a close relation in the trends of access to electricity and Internet usage. Displaced persons due to violence didn't have a lot of data in the most recent years but declined in the last year there was data available.
+
+## Low Income Countries Analysis
+
+None of the low income countries got over about 1/4 population usage. Within the low income countries, all three showed decreasing levels of GDP per capita, and displaced persons due to violence. They also, all three, had a varying percentage of people in the armed forces. Though this we can suggest that instability has a strong affect on internet usage. Also across all of the lower income countries there was never enough data to create an effective model.
+
+```{r}
+#| echo: false
+#| warning: false
+all_data <- all_data |> 
+  filter(str_detect(Year, "^\\d{4}$")) |>
+  mutate(Year = as.numeric(Year)) |>
+  filter(Year >= 1990) |>
+  rename(
+    country = `Country Name`,
+    internet = `Individuals using the Internet (% of population)`
+  )
+
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# we can look at the coutnry-yeras with big jumps
+all_data |>
+  arrange(country, Year) |>
+  group_by(country) |>
+  mutate(change = internet - lag(internet)) |>
+  ungroup() |>
+  filter(abs(change) > 10) |>
+  select(country, Year, internet, change)
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# deal with ghana
+all_data <- all_data |>
+  mutate(
+    internet_raw = internet,
+    internet = if_else(country == "Ghana" & Year == 2019, NA_real_, internet)
+  )
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# we can check the yearly norm
+norm_model <- lm(internet ~ factor(Year), data = all_data, na.action = na.exclude)
+
+norm_aug <- augment(norm_model, data = all_data) |>
+  rename(norm = .fitted, deviation = .resid) |>
+  filter(between(Year, 1996, 2017))
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# deviation = how many points a country is above (+) or below (-) the norm
+
+norm_by_year <- norm_aug |>
+  filter(!is.na(norm)) |>
+  distinct(Year, norm)
+
+norm_aug |>
+  ggplot(aes(x = Year)) +
+  geom_ribbon(
+    aes(ymin = pmin(internet, norm), ymax = pmax(internet, norm)),
+    fill = "#0072B2", alpha = 0.15
+  ) +
+  geom_line(data = norm_by_year, aes(y = norm, color = "Yearly norm"), linewidth = 1) +
+  geom_line(aes(y = internet, color = "Country"), linewidth = 1) +
+  scale_color_manual(values = c("Country" = "#0072B2", "Yearly norm" = "gray60")) +
+  facet_wrap(~ country) +
+  labs(
+    x = NULL,
+    y = "Individuals Using The Internet (%)",
+    color = NULL,
+    title = "Which Countries Deviate From the Yearly Norm?",
+    subtitle = "Gray: Average of Countries With Data Each Year, 1996-2017"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+
+norm_aug |>
+  filter(!is.na(deviation)) |>
+  group_by(country) |>
+  summarise(
+    avg_deviation = mean(deviation),  
+    avg_distance = mean(abs(deviation)),  
+    first_year = min(Year),
+    years = n()
+  ) |>
+  arrange(desc(avg_distance))
+```
+Looking at these charts, the United States had the largest positive average deviation from the yearly norm. Ireland was the only other country to stay completely above the yearly norm. While Brazil stayed a majority above it and pretty consistently close to the line. Saudi Arabia and Kazakhstan also ha deviations above the norm with Kazakhstan making a huge jump. Every other country didn't make it above the yearly norm and Afghanistan has the largest negative average deviation. This is showing low income countries stayed consistently below the average. 
+
+```{r}
+#| echo: false
+#| warning: false
+# these are the residuals
+base_plot <- norm_aug |>
+  filter(!is.na(.std.resid)) |>
+  ggplot(aes(x = Year, y = .std.resid)) +
+  geom_hline(yintercept = 0, linetype = 3, color = "gray50") +
+  geom_hline(yintercept = c(-2, 2), linetype = 2, color = "gray50") +
+  geom_point(alpha = 0.3) +
+  labs(
+    x = NULL,
+    y = "Standardized Residual",
+    title = "Country-Years that Deviate From the Yearly Norm",
+    subtitle = "Dashed Lines at ±2 Standard Deviations"
+  ) +
+  theme_minimal()
+
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# tag the country-years more than 2 standard deviations from the norm
+highlight_country_year <- norm_aug |>
+  filter(abs(.std.resid) > 2)
+
+highlight_country_year |>
+  select(country, Year, internet, norm, deviation, .std.resid)
+
+base_plot +
+  geom_point(data = highlight_country_year, color = "#D55E00", size = 2) +
+  geom_text_repel(
+    data = highlight_country_year,
+    aes(label = paste(country, Year)),
+    color = "#D55E00",
+    max.overlaps = 10
+  )
+```
+The graph shows specific country years and their deviations from the yearly norm. From this we can see that the united states showed large deviations between 2002 - 2008. All of these points between 2002 - 2008 were all +2 standard deviations from the norm. Another point to look at was Afghanistan in 2017, they plotted a -2 standard deviations from the yearly norm which was the largest compared negative deviation. 
+
+It is important to point out that Ghana also experienced a large downward spike in 2019, then shot right back up again. We decided to replace this because it didn't make any sense so for our trend analysis we turned it into an NA value. 
+
+```{r}
+#| echo: false
+#| warning: false
+# below the norm
+below <- norm_aug |>
+  filter(!is.na(deviation)) |>
+  group_by(country) |>
+  summarise(
+    share_years_below = mean(deviation < 0),
+    worst_gap = min(deviation),
+    worst_year = Year[which.min(deviation)],
+    latest_year = max(Year),
+    latest_gap = deviation[which.max(Year)],
+    recovered = latest_gap - worst_gap      # 0 = still at its worst
+  ) |>
+  filter(share_years_below > 0.5) |>
+  arrange(latest_gap)
+
+below
+
+
+below_data <- norm_aug |>
+  filter(country %in% below$country)
+
+```
+
+```{r}
+#| echo: false
+#| warning: false
+# one label at the end of each line, so we don't need a legend
+below_labels <- below_data |>
+  filter(!is.na(deviation)) |>
+  group_by(country) |>
+  slice_max(Year, n = 1)
+
+below_data |>
+  ggplot(aes(x = Year, y = deviation, color = country)) +
+  geom_hline(yintercept = 0, linetype = 3) +
+  geom_line(linewidth = 1) +
+  geom_text(data = below_labels, aes(label = country), hjust = -0.1, size = 3.5) +
+  scale_color_manual(values = c(
+    "Afghanistan" = "#D55E00",
+    "Sudan" = "#CC79A7",
+    "Yemen, Rep." = "#E69F00",
+    "Ghana" = "#0072B2",
+    "Kazakhstan" = "#56B4E9"
+  )) +
+  scale_x_continuous(expand = expansion(mult = c(0.02, 0.2))) +
+  labs(x = "Years", y = "Points Above or below the Yearly Norm",
+       title = "Below the Norm Isn't one story",
+       subtitle = "Countries Below the Yearly Norm in Most Years, 1996-2017"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+The graph above shows Countries that spent most of the years, below the yearly norm from 1996 - 2017. This graph shows Afghanistan, Sudan, Yemen, Ghana, and Kazakhstan, which all remained below the yearly norm. A big deviation from the rest of the data is Kazakhstan, it initially fell below the yearly average but eventually surpassed it, shooting upwards. Also looking at this data you can see how Sudan cuts short because there was very limited data on the country. When looking at these countries the differences between them economically and the countries infrastructure compared to the countries who stayed above the norm, may be a reason in explaining these negative trends. 
+
+# Conclusion
+
+A country's adaptation of internet usage appears to be directly tied to a country's overall stability. Countries with less than 50% internet adaptation had unstable and decreasing GDP Per Capita, as well as percentage of population in the armed forces. Also, countries with less access to electricity had less percentages of people using the internet. These countries also had displaced persons due to violence. There is no one specific indicator for instability, but all of those factors combined are defiantly symptoms. Countries that crossed the 50% internet usage threshold had increasing GDP Per Capita's, decreasing people in the armed forces, and near 100% electricity access, suggesting stability in that country. This can be clearly seen in the middle income country of Brazil, where the 50% mark is passed almost right as the electricity access indicator nears 100%. While the plots and models suggest general instability as a driving factor for internet usage, there are some limitations to these results. For starters, time series data tends to have lots of variation and instability, and no transformations were done to this data in an attempt to correct that. Also, several countries, especially the low income ones had lots of missing data. This was dropped in order to conduct analysis, and missing points were skipped over in the line plots in order to preserve a pattern. Lastly, some results could be coincidental. For example, Unemployment and/or homicide was statistically significant in several of the country's models, however it is unlikely that one has a direct effect on the other. It is more plausible that there is another factor or backdoor path that is affecting them both, like political or regional instability. Overall, more analysis will need to be done to confirm an exact causal relationship between indicators and internet usage, however our preliminary results do support that a country's overall stability contributes to a country's internet adaptation.
